@@ -46,12 +46,23 @@ def page(fname, title, desc, body, extra_head=""):
   <title>{title}</title>
   <meta name="description" content="{desc}">
   <link rel="canonical" href="{canonical}">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0c10">
+  <meta property="og:site_name" content="Basan Co">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{desc}">
+  <meta property="og:url" content="{canonical}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{BASE}/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/style.css">
 {extra_head}</head>
 <body>
 <header>
   <div class="container nav">
-    <a href="/" class="brand"><span class="brand-mark">B</span><span>Basan Co</span></a>
+    <a href="/" class="brand"><img src="/assets/logo.svg" alt="" width="36" height="36" style="border:0;border-radius:9px"><span>Basan Co</span></a>
     <nav class="nav-links">
       {links}
     </nav>
@@ -107,8 +118,12 @@ def build():
 {cards}
     </div>
   </section>"""
+    org = ('  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Basan Co",'
+           f'"url":"{BASE}/","logo":"{BASE}/assets/logo-512.png",'
+           '"sameAs":["https://www.youtube.com/@ShadowMindex","https://www.youtube.com/@QuietEscapeCanopy",'
+           '"https://www.youtube.com/@FixWisely","https://smartshelfpicks.github.io"]}</script>\n')
     write("/", page("/", "Basan Co — Independent media and publishing",
-                                         f"Basan Co publishes {BRAND_NAMES}.", home))
+                    f"Basan Co publishes {BRAND_NAMES}.", home, org))
 
     privacy = legal("Legal", "Privacy Policy", [
         ("1. Who we are", [f"Basan Co (&ldquo;we,&rdquo; &ldquo;our,&rdquo; &ldquo;us&rdquo;) is an independent publisher based in the United States. "
