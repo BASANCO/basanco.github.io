@@ -58,6 +58,7 @@ def page(fname, title, desc, body, extra_head=""):
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <meta name="theme-color" content="#0b0c10">
   <meta name="facebook-domain-verification" content="if75l77yaqof12jlb954nty84z3oyc" />
+  <meta name="facebook-domain-verification" content="6kl0talxwyc3fd7uh89pgm9y7p3mi7" />
   <meta property="og:site_name" content="Basan Co">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
