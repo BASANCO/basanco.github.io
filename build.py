@@ -1,5 +1,6 @@
 """Builds the Basan Co site (static HTML). Run: python3 build.py   (writes folder/index.html pages next to it, so URLs are /privacy/ etc.).
 Edit the BRANDS list or the page texts below, then rebuild. BASE changes once a custom domain is added."""
+import json
 from pathlib import Path
 
 BASE = "https://basanco.github.io"
@@ -8,19 +9,25 @@ OUT = Path(__file__).parent
 CONTACT_ENDPOINT = "https://script.google.com/macros/s/AKfycbylb2V9t6MbP1GTLpbybeaXZgRMhY4y_IeiEPRrFz2dgXzgUP88FSII16YwrRo1k4ZbIQ/exec"
 
 BRANDS = [
-    ("ShadowMindex", "YouTube · Podcast",
+    ("ShadowMindex", "YouTube · Podcast · Social",
      "Long-form episodes on psychology and philosophy, with quotes from named, public-domain sources.",
      [("YouTube", "https://www.youtube.com/@ShadowMindex"), ("Website", "https://shadowmindex.github.io"),
-      ("Podcast", "https://open.spotify.com/show/21MDP0u7GFhkWyUo2jL2SC")]),
+      ("Spotify", "https://open.spotify.com/show/21MDP0u7GFhkWyUo2jL2SC"),
+      ("Instagram", "https://www.instagram.com/shadowmindexofficial"), ("TikTok", "https://www.tiktok.com/@shadowmindex"),
+      ("Threads", "https://www.threads.net/@shadowmindexofficial"), ("Facebook", "https://www.facebook.com/1376570708882713")]),
     ("QuietEscapeCanopy", "YouTube",
      "Long, calm nature soundscapes for sleep, focus and rest.",
      [("YouTube", "https://www.youtube.com/@QuietEscapeCanopy")]),
-    ("FixWisely", "YouTube",
+    ("FixWisely", "YouTube · Social",
      "Clear, practical how-to videos for everyday fixes.",
-     [("YouTube", "https://www.youtube.com/@FixWisely"), ("Website", "https://fixwisely.github.io")]),
+     [("YouTube", "https://www.youtube.com/@FixWisely"), ("Website", "https://fixwisely.github.io"),
+      ("Instagram", "https://www.instagram.com/fixwisely"), ("TikTok", "https://www.tiktok.com/@fixwisely"),
+      ("Threads", "https://www.threads.net/@fixwisely"), ("Facebook", "https://www.facebook.com/fixwisely")]),
     ("Smart Shelf Picks", "Website · Social",
      "A small, independent U.S. shopping guide: useful finds and real deals, with clearly marked affiliate links.",
-     [("Website", "https://smartshelfpicks.github.io")]),
+     [("Website", "https://smartshelfpicks.github.io"), ("Pinterest", "https://www.pinterest.com/smartshelfpicks/"),
+      ("Instagram", "https://www.instagram.com/smartshelfpicks/"), ("TikTok", "https://www.tiktok.com/@smart.shelf.picks"),
+      ("Facebook", "https://www.facebook.com/smartshelfpicks")]),
 ]
 BRAND_NAMES = "ShadowMindex, QuietEscapeCanopy, FixWisely and Smart Shelf Picks"
 
@@ -120,8 +127,7 @@ def build():
   </section>"""
     org = ('  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Basan Co",'
            f'"url":"{BASE}/","logo":"{BASE}/assets/logo-512.png",'
-           '"sameAs":["https://www.youtube.com/@ShadowMindex","https://www.youtube.com/@QuietEscapeCanopy",'
-           '"https://www.youtube.com/@FixWisely","https://smartshelfpicks.github.io"]}</script>\n')
+           '"sameAs":' + json.dumps([u for _, _, _, ls in BRANDS for _, u in ls]) + '}</script>\n')
     write("/", page("/", "Basan Co — Independent media and publishing",
                     f"Basan Co publishes {BRAND_NAMES}.", home, org))
 
