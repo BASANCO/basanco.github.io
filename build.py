@@ -1,4 +1,4 @@
-"""Builds the Basan Co site (static HTML). Run: python3 build.py   (writes the .html files next to it).
+"""Builds the Basan Co site (static HTML). Run: python3 build.py   (writes folder/index.html pages next to it, so URLs are /privacy/ etc.).
 Edit the BRANDS list or the page texts below, then rebuild. BASE changes once a custom domain is added."""
 from pathlib import Path
 
@@ -24,13 +24,20 @@ BRANDS = [
 ]
 BRAND_NAMES = "ShadowMindex, QuietEscapeCanopy, FixWisely and Smart Shelf Picks"
 
-NAV = [("index.html", "Home"), ("contact.html", "Contact"), ("privacy.html", "Privacy"),
-       ("terms.html", "Terms"), ("data-deletion.html", "Data deletion")]
+NAV = [("/", "Home"), ("/contact/", "Contact"), ("/privacy/", "Privacy"),
+       ("/terms/", "Terms"), ("/data-deletion/", "Data deletion")]
+
+
+def write(path, html):
+    """path '/' or '/privacy/' -> writes index.html in that folder (clean URLs, no .html)."""
+    d = OUT / path.strip("/")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(html, encoding="utf-8")
 
 
 def page(fname, title, desc, body, extra_head=""):
     links = "\n      ".join(f'<a href="{h}"{" class=\"active\"" if h == fname else ""}>{t}</a>' for h, t in NAV)
-    canonical = f"{BASE}/" if fname == "index.html" else f"{BASE}/{fname}"
+    canonical = f"{BASE}{fname}"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,12 +46,12 @@ def page(fname, title, desc, body, extra_head=""):
   <title>{title}</title>
   <meta name="description" content="{desc}">
   <link rel="canonical" href="{canonical}">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 {extra_head}</head>
 <body>
 <header>
   <div class="container nav">
-    <a href="index.html" class="brand"><span class="brand-mark">B</span><span>Basan Co</span></a>
+    <a href="/" class="brand"><span class="brand-mark">B</span><span>Basan Co</span></a>
     <nav class="nav-links">
       {links}
     </nav>
@@ -59,10 +66,10 @@ def page(fname, title, desc, body, extra_head=""):
   <div class="container footer-row">
     <div>&copy; 2026 Basan Co. Independent media and publishing.</div>
     <div class="footer-links">
-      <a href="contact.html">Contact</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
-      <a href="data-deletion.html">Data Deletion</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/">Terms of Service</a>
+      <a href="/data-deletion/">Data Deletion</a>
     </div>
   </div>
 </footer>
@@ -92,7 +99,7 @@ def build():
     <span class="badge">Basan Co</span>
     <h1>Independent media and publishing</h1>
     <p class="lead">Basan Co is a small, independent U.S. publisher. We make educational and relaxing video, podcasts and guides, and publish them on our own channels and websites.</p>
-    <div class="btn-row"><a class="btn btn-primary" href="contact.html">Contact us</a><a class="btn" href="privacy.html">Privacy Policy</a></div>
+    <div class="btn-row"><a class="btn btn-primary" href="/contact/">Contact us</a><a class="btn" href="/privacy/">Privacy Policy</a></div>
   </section>
   <section>
     <h2 style="margin-bottom:18px">Our brands</h2>
@@ -100,7 +107,7 @@ def build():
 {cards}
     </div>
   </section>"""
-    (OUT / "index.html").write_text(page("index.html", "Basan Co — Independent media and publishing",
+    write("/", page("/", "Basan Co — Independent media and publishing",
                                          f"Basan Co publishes {BRAND_NAMES}.", home))
 
     privacy = legal("Legal", "Privacy Policy", [
@@ -117,12 +124,12 @@ def build():
             "We use official platform APIs (including the YouTube Data API, YouTube Analytics API, Meta Graph API for Facebook, Instagram and Threads, TikTok Content Posting API and Pinterest API) only to publish and manage our own channels and accounts, and to read summary statistics about our own posts.",
             "Our apps are used only by us. They do not offer login to the public and do not collect, store or process personal data of other users. We do not sell, rent or harvest anyone's personal information.",
             'Our use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms" style="text-decoration:underline">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" style="text-decoration:underline">Google Privacy Policy</a>.']),
-        ("5. Data retention and deletion", ['See our <a href="data-deletion.html" style="text-decoration:underline">User Data Deletion &amp; Retention</a> page.']),
+        ("5. Data retention and deletion", ['See our <a href="/data-deletion/" style="text-decoration:underline">User Data Deletion &amp; Retention</a> page.']),
         ("6. Children", ["Our websites are not directed at children under 13, and we do not knowingly collect information from them."]),
         ("7. Changes", ["If we change this policy, we will update the date at the top of this page."]),
-        ("8. Contact", ['Use our <a href="contact.html" style="text-decoration:underline">contact form</a>, or message any of our brands on their official social accounts.']),
+        ("8. Contact", ['Use our <a href="/contact/" style="text-decoration:underline">contact form</a>, or message any of our brands on their official social accounts.']),
     ])
-    (OUT / "privacy.html").write_text(page("privacy.html", "Privacy Policy — Basan Co", "Privacy policy for Basan Co and its brands.", privacy))
+    write("/privacy/", page("/privacy/", "Privacy Policy — Basan Co", "Privacy policy for Basan Co and its brands.", privacy))
 
     terms = legal("Legal", "Terms of Service", [
         ("1. Acceptance", [f"By using a Basan Co website, podcast feed or channel ({BRAND_NAMES}), you agree to these terms."]),
@@ -132,9 +139,9 @@ def build():
                                       "Personal, non-commercial sharing with a link to the original is welcome; re-uploading or commercial redistribution without permission is not allowed."]),
         ("5. Third-party services", ["Our content is published on and linked to third-party platforms (such as YouTube, Spotify, Facebook, Instagram, TikTok and Pinterest). Their own terms apply when you use them."]),
         ("6. Limitation of liability", ["Our websites, feeds and content are provided &ldquo;as is&rdquo;, without warranties of any kind. Basan Co is not liable for damages arising from their use or from linked third-party services."]),
-        ("7. Changes and contact", ['We may update these terms and will change the date above when we do. Questions: use our <a href="contact.html" style="text-decoration:underline">contact form</a>.']),
+        ("7. Changes and contact", ['We may update these terms and will change the date above when we do. Questions: use our <a href="/contact/" style="text-decoration:underline">contact form</a>.']),
     ])
-    (OUT / "terms.html").write_text(page("terms.html", "Terms of Service — Basan Co", "Terms of service for Basan Co and its brands.", terms))
+    write("/terms/", page("/terms/", "Terms of Service — Basan Co", "Terms of service for Basan Co and its brands.", terms))
 
     dd = legal("Legal", "User Data Deletion &amp; Retention", [
         ("1. Who this covers", [f"This page covers Basan Co and all of its brands ({BRAND_NAMES}) and every app we use to publish them, including our Meta apps &ldquo;Media Publisher&rdquo; and &ldquo;Smart Shelf Publisher&rdquo; and our TikTok and Google (YouTube) API projects."]),
@@ -144,10 +151,10 @@ def build():
         ("3. Data retention", [
             "Access tokens for our own accounts are kept only while we use them and are deleted when an app is disconnected. Summary statistics for our own posts are kept as long as they are needed to run our channels.",
             "Contact form messages are kept only as long as needed to reply. We do not keep personal data about viewers, followers or other users."]),
-        ("4. How to request deletion", ['If you believe we hold any data about you and want it deleted, send us a message through our <a href="contact.html" style="text-decoration:underline">contact form</a> with the subject &ldquo;Data deletion request&rdquo;, or message any of our brands on their official social accounts. We will delete any data related to you within 30 days and confirm by reply.']),
+        ("4. How to request deletion", ['If you believe we hold any data about you and want it deleted, send us a message through our <a href="/contact/" style="text-decoration:underline">contact form</a> with the subject &ldquo;Data deletion request&rdquo;, or message any of our brands on their official social accounts. We will delete any data related to you within 30 days and confirm by reply.']),
         ("5. Removing an app from your account", ["You can remove an app yourself at any time: on Facebook go to Settings &amp; privacy &rarr; Settings &rarr; Apps and websites, find the app and choose Remove. On Google, go to your Google Account &rarr; Security &rarr; Third-party apps with account access."]),
     ])
-    (OUT / "data-deletion.html").write_text(page("data-deletion.html", "User Data Deletion & Retention — Basan Co",
+    write("/data-deletion/", page("/data-deletion/", "User Data Deletion & Retention — Basan Co",
                                                  "How Basan Co retains and deletes data, and how to request deletion.", dd))
 
     style = """  <style>
@@ -199,9 +206,9 @@ form.addEventListener('submit', async function (e) {{
   finally {{ btn.disabled = false; btn.textContent = 'Send message'; }}
 }});
 </script>"""
-    (OUT / "contact.html").write_text(page("contact.html", "Contact — Basan Co", "Contact Basan Co.", contact, style))
+    write("/contact/", page("/contact/", "Contact — Basan Co", "Contact Basan Co.", contact, style))
 
-    pages = ["", "contact.html", "privacy.html", "terms.html", "data-deletion.html"]
+    pages = ["", "contact/", "privacy/", "terms/", "data-deletion/"]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"  <url><loc>{BASE}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
@@ -211,4 +218,4 @@ form.addEventListener('submit', async function (e) {{
 
 if __name__ == "__main__":
     build()
-    print("built", sorted(p.name for p in OUT.iterdir() if p.suffix in (".html", ".xml", ".txt")))
+    print("built", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("index.html")))
