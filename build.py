@@ -1,0 +1,214 @@
+"""Builds the Basan Co site (static HTML). Run: python3 build.py   (writes the .html files next to it).
+Edit the BRANDS list or the page texts below, then rebuild. BASE changes once a custom domain is added."""
+from pathlib import Path
+
+BASE = "https://basanco.github.io"
+UPDATED = "December 11, 2026"
+OUT = Path(__file__).parent
+CONTACT_ENDPOINT = "https://script.google.com/macros/s/AKfycbylb2V9t6MbP1GTLpbybeaXZgRMhY4y_IeiEPRrFz2dgXzgUP88FSII16YwrRo1k4ZbIQ/exec"
+
+BRANDS = [
+    ("ShadowMindex", "YouTube · Podcast",
+     "Long-form episodes on psychology and philosophy, with quotes from named, public-domain sources.",
+     [("YouTube", "https://www.youtube.com/@ShadowMindex"), ("Website", "https://shadowmindex.github.io"),
+      ("Podcast", "https://open.spotify.com/show/21MDP0u7GFhkWyUo2jL2SC")]),
+    ("QuietEscapeCanopy", "YouTube",
+     "Long, calm nature soundscapes for sleep, focus and rest.",
+     [("YouTube", "https://www.youtube.com/@QuietEscapeCanopy")]),
+    ("FixWisely", "YouTube",
+     "Clear, practical how-to videos for everyday fixes.",
+     [("YouTube", "https://www.youtube.com/@FixWisely"), ("Website", "https://fixwisely.github.io")]),
+    ("Smart Shelf Picks", "Website · Social",
+     "A small, independent U.S. shopping guide: useful finds and real deals, with clearly marked affiliate links.",
+     [("Website", "https://smartshelfpicks.github.io")]),
+]
+BRAND_NAMES = "ShadowMindex, QuietEscapeCanopy, FixWisely and Smart Shelf Picks"
+
+NAV = [("index.html", "Home"), ("contact.html", "Contact"), ("privacy.html", "Privacy"),
+       ("terms.html", "Terms"), ("data-deletion.html", "Data deletion")]
+
+
+def page(fname, title, desc, body, extra_head=""):
+    links = "\n      ".join(f'<a href="{h}"{" class=\"active\"" if h == fname else ""}>{t}</a>' for h, t in NAV)
+    canonical = f"{BASE}/" if fname == "index.html" else f"{BASE}/{fname}"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title}</title>
+  <meta name="description" content="{desc}">
+  <link rel="canonical" href="{canonical}">
+  <link rel="stylesheet" href="style.css">
+{extra_head}</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="brand"><span class="brand-mark">B</span><span>Basan Co</span></a>
+    <nav class="nav-links">
+      {links}
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+{body}
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div>&copy; 2026 Basan Co. Independent media and publishing.</div>
+    <div class="footer-links">
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="data-deletion.html">Data Deletion</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+def legal(badge, h1, sections):
+    parts = [f'  <section>\n    <span class="badge">{badge}</span>\n    <h1>{h1}</h1>\n    <p class="lead">Last updated: {UPDATED}</p>\n    <div class="legal-box">']
+    for h, paras in sections:
+        parts.append(f"      <h2>{h}</h2>")
+        for p in paras:
+            parts.append(p if p.lstrip().startswith("<ul") else f"      <p>{p}</p>")
+    parts.append("    </div>\n  </section>")
+    return "\n".join(parts)
+
+
+def build():
+    cards = "\n".join(f"""      <article class="card brand-card">
+        <div class="tag">{tag}</div>
+        <h3>{name}</h3>
+        <p>{desc}</p>
+        <div class="links">{''.join(f'<a href="{u}" target="_blank" rel="noopener">{l} →</a>' for l, u in links)}</div>
+      </article>""" for name, tag, desc, links in BRANDS)
+    home = f"""  <section class="hero">
+    <span class="badge">Basan Co</span>
+    <h1>Independent media and publishing</h1>
+    <p class="lead">Basan Co is a small, independent U.S. publisher. We make educational and relaxing video, podcasts and guides, and publish them on our own channels and websites.</p>
+    <div class="btn-row"><a class="btn btn-primary" href="contact.html">Contact us</a><a class="btn" href="privacy.html">Privacy Policy</a></div>
+  </section>
+  <section>
+    <h2 style="margin-bottom:18px">Our brands</h2>
+    <div class="grid">
+{cards}
+    </div>
+  </section>"""
+    (OUT / "index.html").write_text(page("index.html", "Basan Co — Independent media and publishing",
+                                         f"Basan Co publishes {BRAND_NAMES}.", home))
+
+    privacy = legal("Legal", "Privacy Policy", [
+        ("1. Who we are", [f"Basan Co (&ldquo;we,&rdquo; &ldquo;our,&rdquo; &ldquo;us&rdquo;) is an independent publisher based in the United States. "
+                           f"This policy covers Basan Co and all of its brands, including {BRAND_NAMES}, their websites, and the apps we use to publish them."]),
+        ("2. Information we collect", [
+            "Our websites do not require accounts or logins. We do not ask for payment details.",
+            "If you send us a message through a contact form, we receive the name, email address and message you enter. We use them only to reply to you, and we never sell or share them.",
+            "Our websites are hosted on GitHub Pages, which may process standard technical request logs (such as IP address, browser type and time of visit). Some brand websites use Google Analytics for anonymous visit statistics; Google may use cookies for this, and you can opt out with the Google Analytics Opt-out Browser Add-on.",
+            "Embedded videos are loaded from YouTube (privacy-enhanced mode where available). YouTube's own privacy policy applies when you play them."]),
+        ("3. Affiliate links", ["Some brand websites (such as Smart Shelf Picks) contain affiliate links. If you buy through one, we may earn a small commission at no extra cost to you. "
+                                "When you click, the retailer or affiliate network may set its own cookies to track the referral; their privacy policies apply on their sites."]),
+        ("4. Platforms and APIs", [
+            "We use official platform APIs (including the YouTube Data API, YouTube Analytics API, Meta Graph API for Facebook, Instagram and Threads, TikTok Content Posting API and Pinterest API) only to publish and manage our own channels and accounts, and to read summary statistics about our own posts.",
+            "Our apps are used only by us. They do not offer login to the public and do not collect, store or process personal data of other users. We do not sell, rent or harvest anyone's personal information.",
+            'Our use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms" style="text-decoration:underline">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" style="text-decoration:underline">Google Privacy Policy</a>.']),
+        ("5. Data retention and deletion", ['See our <a href="data-deletion.html" style="text-decoration:underline">User Data Deletion &amp; Retention</a> page.']),
+        ("6. Children", ["Our websites are not directed at children under 13, and we do not knowingly collect information from them."]),
+        ("7. Changes", ["If we change this policy, we will update the date at the top of this page."]),
+        ("8. Contact", ['Use our <a href="contact.html" style="text-decoration:underline">contact form</a>, or message any of our brands on their official social accounts.']),
+    ])
+    (OUT / "privacy.html").write_text(page("privacy.html", "Privacy Policy — Basan Co", "Privacy policy for Basan Co and its brands.", privacy))
+
+    terms = legal("Legal", "Terms of Service", [
+        ("1. Acceptance", [f"By using a Basan Co website, podcast feed or channel ({BRAND_NAMES}), you agree to these terms."]),
+        ("2. Educational and informational purpose", ["Our videos, podcasts, articles and guides are for education, information and relaxation only. They are not medical, psychological, legal, financial or professional advice."]),
+        ("3. Product information and affiliate links", ["Product picks, prices and deals are shared in good faith but change often; the retailer's page always shows the current price and terms. Some links are affiliate links (see our Privacy Policy). Purchases are made with the retailer, not with Basan Co."]),
+        ("4. Intellectual property", ["Original scripts, narration, artwork and branding are owned by Basan Co. Quotations and images from public-domain or licensed sources are credited where used. "
+                                      "Personal, non-commercial sharing with a link to the original is welcome; re-uploading or commercial redistribution without permission is not allowed."]),
+        ("5. Third-party services", ["Our content is published on and linked to third-party platforms (such as YouTube, Spotify, Facebook, Instagram, TikTok and Pinterest). Their own terms apply when you use them."]),
+        ("6. Limitation of liability", ["Our websites, feeds and content are provided &ldquo;as is&rdquo;, without warranties of any kind. Basan Co is not liable for damages arising from their use or from linked third-party services."]),
+        ("7. Changes and contact", ['We may update these terms and will change the date above when we do. Questions: use our <a href="contact.html" style="text-decoration:underline">contact form</a>.']),
+    ])
+    (OUT / "terms.html").write_text(page("terms.html", "Terms of Service — Basan Co", "Terms of service for Basan Co and its brands.", terms))
+
+    dd = legal("Legal", "User Data Deletion &amp; Retention", [
+        ("1. Who this covers", [f"This page covers Basan Co and all of its brands ({BRAND_NAMES}) and every app we use to publish them, including our Meta apps &ldquo;Media Publisher&rdquo; and &ldquo;Smart Shelf Publisher&rdquo; and our TikTok and Google (YouTube) API projects."]),
+        ("2. What our apps do and what they store", [
+            "Our apps are used only by us, to publish our own videos and posts to our own accounts on YouTube, Facebook, Instagram, Threads, TikTok and Pinterest. They do not offer login to the public and do not collect, store or process the personal data of other users.",
+            "The only data our apps keep is about our own accounts: access tokens for our own accounts, and summary statistics for our own posts (such as views and follower counts)."]),
+        ("3. Data retention", [
+            "Access tokens for our own accounts are kept only while we use them and are deleted when an app is disconnected. Summary statistics for our own posts are kept as long as they are needed to run our channels.",
+            "Contact form messages are kept only as long as needed to reply. We do not keep personal data about viewers, followers or other users."]),
+        ("4. How to request deletion", ['If you believe we hold any data about you and want it deleted, send us a message through our <a href="contact.html" style="text-decoration:underline">contact form</a> with the subject &ldquo;Data deletion request&rdquo;, or message any of our brands on their official social accounts. We will delete any data related to you within 30 days and confirm by reply.']),
+        ("5. Removing an app from your account", ["You can remove an app yourself at any time: on Facebook go to Settings &amp; privacy &rarr; Settings &rarr; Apps and websites, find the app and choose Remove. On Google, go to your Google Account &rarr; Security &rarr; Third-party apps with account access."]),
+    ])
+    (OUT / "data-deletion.html").write_text(page("data-deletion.html", "User Data Deletion & Retention — Basan Co",
+                                                 "How Basan Co retains and deletes data, and how to request deletion.", dd))
+
+    style = """  <style>
+    .contact-card { max-width: 680px; margin-top: 20px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .form-group input, .form-group textarea { width: 100%; padding: 12px 14px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent-hover); }
+    .form-group textarea { min-height: 150px; resize: vertical; }
+    .form-note { margin-top: 14px; font-size: 0.9rem; }
+    .status-ok { display: none; color: #4ade80; font-weight: 600; }
+    .status-err { display: none; color: #f87171; font-weight: 600; }
+  </style>
+"""
+    contact = f"""  <section>
+    <span class="badge">Get in touch</span>
+    <h1>Contact Basan Co</h1>
+    <p class="lead">Questions about any of our brands, partnerships, or a data request? Send a message and we will reply by email.</p>
+    <div class="card contact-card">
+      <form id="contact-form" method="POST">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <div class="form-group"><label for="n">Your name</label><input type="text" id="n" name="name" required></div>
+        <div class="form-group"><label for="m">Your email address</label><input type="email" id="m" name="email" placeholder="you@example.com" required></div>
+        <div class="form-group"><label for="s">Subject</label><input type="text" id="s" name="subject" placeholder="Partnership, question, data deletion request..." required></div>
+        <div class="form-group"><label for="t">Message</label><textarea id="t" name="message" required></textarea></div>
+        <div class="btn-row"><button type="submit" id="submit-btn" class="btn btn-primary">Send message</button></div>
+        <p id="status-ok" class="form-note status-ok">Thank you! Your message has been sent.</p>
+        <p id="status-err" class="form-note status-err">Could not send right now. Please try again in a moment.</p>
+      </form>
+    </div>
+  </section>
+<script>
+const ENDPOINT_URL = "{CONTACT_ENDPOINT}";
+const form = document.getElementById('contact-form'), btn = document.getElementById('submit-btn');
+const okEl = document.getElementById('status-ok'), errEl = document.getElementById('status-err');
+form.addEventListener('submit', async function (e) {{
+  e.preventDefault();
+  btn.disabled = true; btn.textContent = 'Sending...'; okEl.style.display = 'none'; errEl.style.display = 'none';
+  try {{
+    const params = new URLSearchParams(new FormData(form));
+    params.set('subject', '[Basan Co] ' + params.get('subject'));
+    const res = await fetch(ENDPOINT_URL, {{ method: 'POST', body: params }});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const result = await res.json();
+    if (!result.ok) throw new Error(result.error || 'failed');
+    form.reset(); okEl.style.display = 'block';
+  }} catch (err) {{ errEl.style.display = 'block'; }}
+  finally {{ btn.disabled = false; btn.textContent = 'Send message'; }}
+}});
+</script>"""
+    (OUT / "contact.html").write_text(page("contact.html", "Contact — Basan Co", "Contact Basan Co.", contact, style))
+
+    pages = ["", "contact.html", "privacy.html", "terms.html", "data-deletion.html"]
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + "".join(f"  <url><loc>{BASE}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
+    (OUT / "README.md").write_text("# Basan Co\n\nUmbrella site for Basan Co (sole proprietor trade name) and its brands: "
+                                   f"{BRAND_NAMES}.\n\nLegal pages here cover every brand and app. Edit `build.py`, run `python3 build.py`, commit.\n")
+
+
+if __name__ == "__main__":
+    build()
+    print("built", sorted(p.name for p in OUT.iterdir() if p.suffix in (".html", ".xml", ".txt")))

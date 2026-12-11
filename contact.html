@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Basan Co</title>
+  <meta name="description" content="Contact Basan Co.">
+  <link rel="canonical" href="https://basanco.github.io/contact.html">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .contact-card { max-width: 680px; margin-top: 20px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .form-group input, .form-group textarea { width: 100%; padding: 12px 14px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; }
+    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent-hover); }
+    .form-group textarea { min-height: 150px; resize: vertical; }
+    .form-note { margin-top: 14px; font-size: 0.9rem; }
+    .status-ok { display: none; color: #4ade80; font-weight: 600; }
+    .status-err { display: none; color: #f87171; font-weight: 600; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="brand"><span class="brand-mark">B</span><span>Basan Co</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="contact.html" class="active">Contact</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="data-deletion.html">Data deletion</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section>
+    <span class="badge">Get in touch</span>
+    <h1>Contact Basan Co</h1>
+    <p class="lead">Questions about any of our brands, partnerships, or a data request? Send a message and we will reply by email.</p>
+    <div class="card contact-card">
+      <form id="contact-form" method="POST">
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+        <div class="form-group"><label for="n">Your name</label><input type="text" id="n" name="name" required></div>
+        <div class="form-group"><label for="m">Your email address</label><input type="email" id="m" name="email" placeholder="you@example.com" required></div>
+        <div class="form-group"><label for="s">Subject</label><input type="text" id="s" name="subject" placeholder="Partnership, question, data deletion request..." required></div>
+        <div class="form-group"><label for="t">Message</label><textarea id="t" name="message" required></textarea></div>
+        <div class="btn-row"><button type="submit" id="submit-btn" class="btn btn-primary">Send message</button></div>
+        <p id="status-ok" class="form-note status-ok">Thank you! Your message has been sent.</p>
+        <p id="status-err" class="form-note status-err">Could not send right now. Please try again in a moment.</p>
+      </form>
+    </div>
+  </section>
+<script>
+const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbylb2V9t6MbP1GTLpbybeaXZgRMhY4y_IeiEPRrFz2dgXzgUP88FSII16YwrRo1k4ZbIQ/exec";
+const form = document.getElementById('contact-form'), btn = document.getElementById('submit-btn');
+const okEl = document.getElementById('status-ok'), errEl = document.getElementById('status-err');
+form.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  btn.disabled = true; btn.textContent = 'Sending...'; okEl.style.display = 'none'; errEl.style.display = 'none';
+  try {
+    const params = new URLSearchParams(new FormData(form));
+    params.set('subject', '[Basan Co] ' + params.get('subject'));
+    const res = await fetch(ENDPOINT_URL, { method: 'POST', body: params });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const result = await res.json();
+    if (!result.ok) throw new Error(result.error || 'failed');
+    form.reset(); okEl.style.display = 'block';
+  } catch (err) { errEl.style.display = 'block'; }
+  finally { btn.disabled = false; btn.textContent = 'Send message'; }
+});
+</script>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div>&copy; 2026 Basan Co. Independent media and publishing.</div>
+    <div class="footer-links">
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="data-deletion.html">Data Deletion</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
