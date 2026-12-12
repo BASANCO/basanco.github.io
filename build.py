@@ -137,6 +137,7 @@ def build():
                            f"This policy covers Basan Co and all of its brands, including {BRAND_NAMES}, their websites, and the apps we use to publish them."]),
         ("2. Information we collect", [
             "Our websites do not require accounts or logins. We do not ask for payment details.",
+            'The one exception is our TikTok posting tool at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a>, which uses TikTok&rsquo;s own sign-in. Section 4 explains what it receives and keeps.',
             "If you send us a message through a contact form, we receive the name, email address and message you enter. We use them only to reply to you, and we never sell or share them.",
             "Our websites are hosted on GitHub Pages, which may process standard technical request logs (such as IP address, browser type and time of visit). Some brand websites use Google Analytics for anonymous visit statistics; Google may use cookies for this, and you can opt out with the Google Analytics Opt-out Browser Add-on.",
             "Embedded videos are loaded from YouTube (privacy-enhanced mode where available). YouTube's own privacy policy applies when you play them."]),
@@ -145,9 +146,12 @@ def build():
         ("4. Platforms and APIs", [
             "We use official platform APIs (including the YouTube Data API, YouTube Analytics API, Meta Graph API for Facebook, Instagram and Threads, TikTok Content Posting API and Pinterest API) only to publish and manage our own channels and accounts, and to read summary statistics about our own posts.",
             "Our apps are used only by us. They do not offer login to the public and do not collect, store or process personal data of other users. We do not sell, rent or harvest anyone's personal information.",
+            "The one exception is our TikTok app, which any TikTok creator can also use to post their own videos, as described below.",
             "<strong>Pinterest.</strong> Our Pinterest app, &ldquo;Basan Co Pin Publisher&rdquo;, connects only to Pinterest business accounts that we own (such as Smart Shelf Picks), and each account connects through Pinterest's own sign-in and consent screen (OAuth). With that permission it creates Pins on our own boards, each one chosen and scheduled by us, reads our own boards to pick where a Pin goes, and reads analytics for our own Pins and account. It does not read, follow, save, comment on or message other Pinners, and it does not collect or store any other Pinner's data.",
             "The Pinterest access tokens for our own accounts are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app. Pin analytics for our own accounts are used only to decide what to post next.",
-            "<strong>TikTok.</strong> Our TikTok app connects only to TikTok accounts that we own (such as Smart Shelf Picks, ShadowMindex and FixWisely), and each account connects through TikTok's own sign-in and consent screen (Login Kit). With that permission it uses the TikTok Content Posting API to upload our own videos to our own accounts, either as drafts that we finish and publish in the TikTok app or as posts we have chosen, and it reads basic profile information and video statistics for our own accounts. It does not access, store or share the data of any other TikTok user.",
+            '<strong>TikTok.</strong> Our TikTok app, &ldquo;Media Publisher&rdquo;, posts to our own TikTok accounts (such as Smart Shelf Picks, ShadowMindex and FixWisely), and any TikTok creator can also use it at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a> to post their own videos. Every account connects through TikTok&rsquo;s own sign-in and consent screen (Login Kit). With that permission it uses the TikTok Content Posting API to upload videos the account holder chooses, either as drafts to finish in the TikTok app or as posts with the caption and settings they pick, and it reads basic profile information (and, for our own accounts, video statistics). On the public tool, nothing goes to TikTok until the person presses Post or Send to TikTok drafts.',
+            "When another creator uses the tool, we receive from TikTok their display name, username, profile picture and the posting options TikTok allows for their account (such as who can see a post, and whether comments, Duet and Stitch are on), only to show them on the post screen. The video and caption they choose pass through a small Basan Co helper, running on Google Apps Script, straight to TikTok. We don&rsquo;t keep a copy of their video, caption or profile details, and we don&rsquo;t sell or share them.",
+            "Another creator&rsquo;s TikTok access token is kept only in their own browser tab, never on our systems. It is removed when they sign out or close the tab, signing out also cancels it with TikTok, and it expires on its own within two hours. They can also remove Media Publisher from the connected apps in their TikTok settings at any time.",
             "The TikTok access tokens for our own accounts are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app.",
             'Our use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms" style="text-decoration:underline">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" style="text-decoration:underline">Google Privacy Policy</a>.']),
         ("5. Data retention and deletion", ['See our <a href="/data-deletion/" style="text-decoration:underline">User Data Deletion &amp; Retention</a> page.']),
@@ -166,6 +170,7 @@ def build():
         ("5. Third-party services", ["Our content is published on and linked to third-party platforms (such as YouTube, Spotify, Facebook, Instagram, TikTok and Pinterest). Their own terms apply when you use them."]),
         ("6. Limitation of liability", ["Our websites, feeds and content are provided &ldquo;as is&rdquo;, without warranties of any kind. Basan Co is not liable for damages arising from their use or from linked third-party services."]),
         ("7. Changes and contact", ['We may update these terms and will change the date above when we do. Questions: use our <a href="/contact/" style="text-decoration:underline">contact form</a>.']),
+        ("8. Our TikTok posting tool", ['If you use our TikTok posting tool at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a>, you choose every video, caption and setting, and you are responsible for what you post. Your posts must follow TikTok&rsquo;s own terms and Community Guidelines, and TikTok&rsquo;s Music Usage Confirmation and Branded Content Policy apply where the tool shows them. The tool is free, is provided as is, and may sometimes be unavailable.']),
     ])
     write("/terms/", page("/terms/", "Terms of Service — Basan Co", "Terms of service for Basan Co and its brands.", terms))
 
@@ -173,6 +178,7 @@ def build():
         ("1. Who this covers", [f"This page covers Basan Co and all of its brands ({BRAND_NAMES}) and every app we use to publish them, including our Meta apps &ldquo;Media Publisher&rdquo; and &ldquo;Smart Shelf Publisher&rdquo; and our TikTok and Google (YouTube) API projects."]),
         ("2. What our apps do and what they store", [
             "Our apps are used only by us, to publish our own videos and posts to our own accounts on YouTube, Facebook, Instagram, Threads, TikTok and Pinterest. They do not offer login to the public and do not collect, store or process the personal data of other users.",
+            'The one exception is our TikTok app, which any TikTok creator can also use at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a> to post their own videos. For those creators we keep nothing: their access token stays in their own browser tab, is removed when they sign out or close the tab and expires within two hours, and their videos, captions and profile details pass straight to TikTok without a copy being kept.',
             "The only data our apps keep is about our own accounts: access tokens for our own accounts, and summary statistics for our own posts (such as views and follower counts)."]),
         ("3. Data retention", [
             "Access tokens for our own accounts are kept only while we use them and are deleted when an app is disconnected. Summary statistics for our own posts are kept as long as they are needed to run our channels.",
@@ -182,6 +188,91 @@ def build():
     ])
     write("/data-deletion/", page("/data-deletion/", "User Data Deletion & Retention — Basan Co",
                                                  "How Basan Co retains and deletes data, and how to request deletion.", dd))
+
+    # TikTok posting tool: public sign-in (/tiktok/, also the Login Kit redirect) and the post screen (/tiktok/post/).
+    tt_head = ('  <link rel="stylesheet" href="/tiktok/tiktok.css">\n'
+               '  <script src="/tiktok/config.js"></script>\n  <script src="/tiktok/app.js"></script>\n')
+    tt_signin = """  <section class="hero">
+    <span class="badge">For TikTok creators</span>
+    <h1>Post your videos to TikTok with Basan Co</h1>
+    <p class="lead">Connect your own TikTok account, choose a video, write your caption and pick who can see it. Basan Co sends it to TikTok only when you press Post.</p>
+    <div class="btn-row"><button type="button" class="btn btn-primary" id="tt-login">Continue with TikTok</button></div>
+    <p class="tt-msg" id="tt-msg"></p>
+  </section>
+  <section class="tt-wrap">
+    <div class="tt-panel">
+      <h2>What Basan Co can do with your TikTok account</h2>
+      <ul class="tt-list">
+        <li>Show your TikTok display name and profile picture, so you can see which account you're posting to.</li>
+        <li>Upload a video you choose, either as a post with the caption and settings you pick, or to your TikTok drafts to finish in the TikTok app.</li>
+        <li>Nothing else. It doesn't read your followers, messages or other videos, and it never posts without you pressing the button.</li>
+      </ul>
+      <p class="tt-hint">TikTok will ask you to allow Media Publisher, the Basan Co posting app, and shows exactly what it can do before you continue. Your sign-in stays only in this browser tab, is removed when you sign out or close the tab, and Basan Co doesn't save it. You can also remove Media Publisher from the connected apps in your TikTok settings at any time.</p>
+      <p class="tt-hint">See our <a class="u" href="/privacy/">Privacy Policy</a> and <a class="u" href="/terms/">Terms of Service</a>.</p>
+    </div>
+  </section>"""
+    write("/tiktok/", page("/tiktok/", "Post to TikTok — Basan Co",
+                           "Connect your TikTok account and post your own videos with Basan Co.", tt_signin, tt_head)
+          .replace("<body>", '<body data-tt="signin">', 1))
+
+    tt_post = """  <section class="tt-wrap" style="padding-top:36px">
+    <div class="tt-panel tt-account">
+      <div class="tt-who"><img id="tt-avatar" alt="" src="/assets/logo.svg"><div><div class="name" id="tt-name">Loading your TikTok account...</div><div class="handle" id="tt-handle"></div></div></div>
+      <button type="button" class="btn" id="tt-logout">Sign out</button>
+    </div>
+    <p class="tt-msg" id="tt-top-msg"></p>
+    <form id="tt-form" autocomplete="off">
+      <div class="tt-panel">
+        <h2>Your video</h2>
+        <div class="tt-field">
+          <label for="tt-file">Choose a video</label>
+          <input type="file" id="tt-file" accept="video/mp4,video/quicktime,video/webm">
+          <video id="tt-preview" class="tt-preview" controls playsinline></video>
+          <p class="tt-msg" id="tt-file-msg"></p>
+        </div>
+      </div>
+      <div class="tt-panel" id="tt-direct">
+        <h2>Post to TikTok</h2>
+        <div class="tt-field">
+          <label for="tt-caption">Caption</label>
+          <textarea id="tt-caption" maxlength="2200" placeholder="Write a caption. #hashtags and @mentions work here."></textarea>
+          <div class="tt-hint" id="tt-count">0 / 2200</div>
+        </div>
+        <div class="tt-field">
+          <label for="tt-privacy">Who can see this video</label>
+          <select id="tt-privacy" required><option value="" selected disabled>Choose who can see it</option></select>
+          <div class="tt-hint" id="tt-bc-note"></div>
+          <div class="tt-note">While Basan Co is waiting for TikTok's approval, posts can only go to accounts set to private, and each post is visible only to you.</div>
+        </div>
+        <div class="tt-field tt-checks">
+          <span class="tt-label">Let viewers</span>
+          <label><input type="checkbox" id="tt-comment"> Comment</label>
+          <label><input type="checkbox" id="tt-duet"> Duet</label>
+          <label><input type="checkbox" id="tt-stitch"> Stitch</label>
+        </div>
+        <div class="tt-field tt-checks">
+          <label class="tt-switch"><span><strong>Disclose video content</strong><br><span class="tt-hint">Turn on if this video promotes a brand, product or service.</span></span><input type="checkbox" id="tt-disclose"></label>
+          <div class="tt-sub" id="tt-disclose-box">
+            <label><input type="checkbox" id="tt-your-brand"> <span><strong>Your brand</strong> &middot; you're promoting yourself or your own business</span></label>
+            <label><input type="checkbox" id="tt-branded"> <span><strong>Branded content</strong> &middot; you're promoting another brand or a third party</span></label>
+            <div class="tt-hint" id="tt-label"></div>
+          </div>
+        </div>
+        <p class="tt-declare" id="tt-declare"></p>
+        <span id="tt-post-wrap" style="display:inline-block"><button type="button" class="btn btn-primary" id="tt-post" disabled>Post</button></span>
+      </div>
+      <div class="tt-panel" id="tt-inbox">
+        <h2>Or send it to your TikTok drafts</h2>
+        <p class="tt-hint" style="margin-bottom:12px">TikTok sends you an inbox notification. Tap it in the TikTok app to add your caption, choose settings and post.</p>
+        <button type="button" class="btn" id="tt-inbox-btn" disabled>Send to TikTok drafts</button>
+      </div>
+    </form>
+    <div class="tt-progress" id="tt-progress"><div id="tt-bar"></div></div>
+    <p class="tt-msg" id="tt-status"></p>
+  </section>"""
+    write("/tiktok/post/", page("/tiktok/post/", "Post to TikTok — Basan Co",
+                                "Choose a video, caption and audience, then post to your TikTok account.", tt_post, tt_head)
+          .replace("<body>", '<body data-tt="post">', 1))
 
     style = """  <style>
     .contact-card { max-width: 680px; margin-top: 20px; }
@@ -234,7 +325,7 @@ form.addEventListener('submit', async function (e) {{
 </script>"""
     write("/contact/", page("/contact/", "Contact — Basan Co", "Contact Basan Co.", contact, style))
 
-    pages = ["", "contact/", "privacy/", "terms/", "data-deletion/"]
+    pages = ["", "contact/", "privacy/", "terms/", "data-deletion/", "tiktok/"]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"  <url><loc>{BASE}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
