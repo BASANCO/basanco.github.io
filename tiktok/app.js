@@ -106,6 +106,21 @@
       cancel: $("tt-cancel"), stop: $("tt-stop")
     };
     var stopUpload = null; // set while a video is uploading
+    var creepTimer = null;
+    // Progress bar: moves in steps as parts finish, and creeps forward while a part is on its way,
+    // so a one-part upload still shows movement.
+    function setBar(p) { el.bar.style.width = Math.min(100, p) + "%"; }
+    function creepTo(target) {
+      clearInterval(creepTimer);
+      creepTimer = setInterval(function () {
+        var cur = parseFloat(el.bar.style.width) || 0;
+        if (cur < target - 0.3) setBar(cur + (target - cur) * 0.06);
+      }, 400);
+    }
+    function showBar(on) {
+      if (!on) clearInterval(creepTimer);
+      el.progress.style.display = on ? "block" : "none"; // the stylesheet hides it by default
+    }
 
     el.logout.addEventListener("click", function () {
       el.logout.disabled = true;
@@ -242,7 +257,7 @@
     el.cancel.addEventListener("click", function () {
       if (busy) return;
       durationOk = true;
-      msg(el.fileMsg, ""); msg(el.status, ""); show(el.progress, false);
+      msg(el.fileMsg, ""); msg(el.status, ""); showBar(false);
       el.preview.removeAttribute("src");
       done(true);
       msg(el.status, "Cleared. Nothing was sent to TikTok.");
@@ -264,7 +279,7 @@
       if (!f) return;
       busy = true; update();
       Array.prototype.forEach.call(el.form.elements, function (x) { x.disabled = true; });
-      show(el.progress, true); el.bar.style.width = "0%";
+      showBar(true); setBar(2); creepTo(10);
       var size = f.size, chunkSize = size <= CHUNK ? size : CHUNK, count = size <= CHUNK ? 1 : Math.floor(size / CHUNK);
       msg(el.status, "Starting the upload to TikTok...");
       var req = { token: token, mode: mode, video_size: size, chunk_size: chunkSize, total_chunk_count: count };
@@ -282,19 +297,21 @@
         function next() {
           if (stopped) throw new Error("stopped");
           if (i >= count) return init;
+          setBar(10 + 80 * i / count); creepTo(10 + 80 * (i + 1) / count - 1);
+          if (i === 0) msg(el.status, "Uploading your video...");
           var start = i * chunkSize, end = (i === count - 1) ? size : start + chunkSize;
           return readPart(f.slice(start, end)).then(function (b64) {
             return helper("chunk", { upload_url: init.upload_url, start: start, end: end - 1, total: size, mime: f.type, data: b64 }, sig);
           }).then(function () {
             i++;
-            el.bar.style.width = Math.round((i / count) * 100) + "%";
-            msg(el.status, "Uploading your video... " + Math.round((i / count) * 100) + "%");
+            if (i < count) msg(el.status, "Uploading your video... " + Math.round((i / count) * 100) + "%");
             return next();
           });
         }
         return next();
       }).then(function (init) {
         stopUpload = null; show(el.stop, false); // TikTok has the whole video now
+        setBar(90); creepTo(99);
         msg(el.status, "Uploaded. TikTok is processing your video, which can take a few minutes. You can keep this page open to see when it's done.");
         poll(init.publish_id, 0);
       }).catch(function (e) {
@@ -307,6 +324,7 @@
     function poll(id, n) {
       helper("status", { token: token, publish_id: id }).then(function (d) {
         var st = d && d.status;
+        if (st === "PUBLISH_COMPLETE" || st === "SEND_TO_USER_INBOX") setBar(100);
         if (st === "PUBLISH_COMPLETE") { msg(el.status, "Posted to TikTok. It can take a few minutes to show on your profile.", "ok"); done(true); return; }
         if (st === "SEND_TO_USER_INBOX") { msg(el.status, "Sent to your TikTok inbox. Open the TikTok app and tap the notification to add your caption and post it.", "ok"); done(true); return; }
         if (st === "FAILED") { msg(el.status, "TikTok couldn't finish this post (" + (d.fail_reason || "no reason given") + ").", "err"); done(); return; }
@@ -321,7 +339,9 @@
 
     function done(finished) {
       busy = false;
-      stopUpload = null; show(el.stop, false); show(el.progress, false);
+      stopUpload = null; show(el.stop, false);
+      if (finished) { clearInterval(creepTimer); setTimeout(function () { if (!busy) showBar(false); }, 1500); }
+      else showBar(false);
       Array.prototype.forEach.call(el.form.elements, function (x) { x.disabled = false; });
       // put back the switches TikTok has turned off for this account
       if (creator) {
