@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post to TikTok — Basan Co</title>
+  <meta name="description" content="Choose a video, caption and audience, then post to your TikTok account.">
+  <link rel="canonical" href="https://basanco.github.io/tiktok/post/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="facebook-domain-verification" content="6kl0talxwyc3fd7uh89pgm9y7p3mi7" />
+  <meta property="og:site_name" content="Basan Co">
+  <meta property="og:title" content="Post to TikTok — Basan Co">
+  <meta property="og:description" content="Choose a video, caption and audience, then post to your TikTok account.">
+  <meta property="og:url" content="https://basanco.github.io/tiktok/post/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://basanco.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/tiktok/tiktok.css">
+  <script src="/tiktok/config.js"></script>
+  <script src="/tiktok/app.js"></script>
+</head>
+<body data-tt="post">
+<header>
+  <div class="container nav">
+    <a href="/" class="brand"><img src="/assets/logo.svg" alt="" width="36" height="36" style="border:0;border-radius:9px"><span>Basan Co</span></a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/data-deletion/">Data deletion</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="tt-wrap" style="padding-top:36px">
+    <div class="tt-panel tt-account">
+      <div class="tt-who"><img id="tt-avatar" alt="" src="/assets/logo.svg"><div><div class="name" id="tt-name">Loading your TikTok account...</div><div class="handle" id="tt-handle"></div></div></div>
+      <button type="button" class="btn" id="tt-logout">Sign out</button>
+    </div>
+    <p class="tt-msg" id="tt-top-msg"></p>
+    <form id="tt-form" autocomplete="off">
+      <div class="tt-panel">
+        <h2>Your video</h2>
+        <div class="tt-field">
+          <label for="tt-file">Choose a video</label>
+          <input type="file" id="tt-file" accept="video/mp4,video/quicktime,video/webm">
+          <video id="tt-preview" class="tt-preview" controls playsinline></video>
+          <p class="tt-msg" id="tt-file-msg"></p>
+        </div>
+      </div>
+      <div class="tt-panel" id="tt-direct">
+        <h2>Post to TikTok</h2>
+        <div class="tt-field">
+          <label for="tt-caption">Caption</label>
+          <textarea id="tt-caption" maxlength="2200" placeholder="Write a caption. #hashtags and @mentions work here."></textarea>
+          <div class="tt-hint" id="tt-count">0 / 2200</div>
+        </div>
+        <div class="tt-field">
+          <label for="tt-privacy">Who can see this video</label>
+          <select id="tt-privacy" required><option value="" selected disabled>Choose who can see it</option></select>
+          <div class="tt-hint" id="tt-bc-note"></div>
+          <div class="tt-note">While Basan Co is waiting for TikTok's approval, posts can only go to accounts set to private, and each post is visible only to you.</div>
+        </div>
+        <div class="tt-field tt-checks">
+          <span class="tt-label">Let viewers</span>
+          <label><input type="checkbox" id="tt-comment"> Comment</label>
+          <label><input type="checkbox" id="tt-duet"> Duet</label>
+          <label><input type="checkbox" id="tt-stitch"> Stitch</label>
+        </div>
+        <div class="tt-field tt-checks">
+          <label class="tt-switch"><span><strong>Disclose video content</strong><br><span class="tt-hint">Turn on if this video promotes a brand, product or service.</span></span><input type="checkbox" id="tt-disclose"></label>
+          <div class="tt-sub" id="tt-disclose-box">
+            <label><input type="checkbox" id="tt-your-brand"> <span><strong>Your brand</strong> &middot; you're promoting yourself or your own business</span></label>
+            <label><input type="checkbox" id="tt-branded"> <span><strong>Branded content</strong> &middot; you're promoting another brand or a third party</span></label>
+            <div class="tt-hint" id="tt-label"></div>
+          </div>
+        </div>
+        <p class="tt-declare" id="tt-declare"></p>
+        <span id="tt-post-wrap" style="display:inline-block"><button type="button" class="btn btn-primary" id="tt-post" disabled>Post</button></span>
+      </div>
+      <div class="tt-panel" id="tt-inbox">
+        <h2>Or send it to your TikTok drafts</h2>
+        <p class="tt-hint" style="margin-bottom:12px">TikTok sends you an inbox notification. Tap it in the TikTok app to add your caption, choose settings and post.</p>
+        <button type="button" class="btn" id="tt-inbox-btn" disabled>Send to TikTok drafts</button>
+      </div>
+    </form>
+    <div class="tt-progress" id="tt-progress"><div id="tt-bar"></div></div>
+    <p class="tt-msg" id="tt-status"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div>&copy; 2026 Basan Co. Independent media and publishing.</div>
+    <div class="footer-links">
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/">Terms of Service</a>
+      <a href="/data-deletion/">Data Deletion</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
