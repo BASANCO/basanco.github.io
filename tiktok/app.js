@@ -20,7 +20,12 @@
   var BC_NOT_PRIVATE = "Branded content visibility cannot be set to private.";
 
   function $(id) { return document.getElementById(id); }
-  function show(el, on) { if (el) el.style.display = on ? "" : "none"; }
+  function show(el, on) {
+    if (!el) return;
+    el.style.display = on ? "" : "none";
+    // Some parts are hidden by the stylesheet until shown, so give them a visible display.
+    if (on && window.getComputedStyle(el).display === "none") el.style.display = "block";
+  }
   function msg(el, text, kind) { if (!el) return; el.textContent = text || ""; el.className = "tt-msg" + (kind ? " " + kind : ""); }
 
   function getSession() { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; } }
@@ -180,7 +185,7 @@
       if (["video/mp4", "video/quicktime", "video/webm"].indexOf(f.type) < 0) {
         msg(el.fileMsg, "Please choose an MP4, MOV or WebM video.", "err"); el.file.value = ""; show(el.preview, false); update(); return;
       }
-      el.preview.src = URL.createObjectURL(f);
+      el.preview.src = URL.createObjectURL(f) + "#t=0.1"; // #t shows the first frame on iPhone
       show(el.preview, true);
       el.preview.onloadedmetadata = function () {
         var max = creator && creator.max_video_post_duration_sec;
