@@ -151,6 +151,7 @@ def build():
             "The Pinterest access tokens for our own accounts are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app. Pin analytics for our own accounts are used only to decide what to post next.",
             '<strong>TikTok.</strong> Our TikTok app, &ldquo;Media Publisher&rdquo;, posts to our own TikTok accounts (such as Smart Shelf Picks, ShadowMindex and FixWisely), and any TikTok creator can also use it at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a> to post their own videos. Every account connects through TikTok&rsquo;s own sign-in and consent screen (Login Kit). With that permission it uses the TikTok Content Posting API to upload videos the account holder chooses, either as drafts to finish in the TikTok app or as posts with the caption and settings they pick, and it reads basic profile information (and, for our own accounts, video statistics). On the public tool, nothing goes to TikTok until the person presses Post or Send to TikTok drafts.',
             "When another creator uses the tool, we receive from TikTok their display name, username, profile picture and the posting options TikTok allows for their account (such as who can see a post, and whether comments, Duet and Stitch are on), only to show them on the post screen. The video and caption they choose pass through a small Basan Co helper, running on Google Apps Script, straight to TikTok. We don&rsquo;t keep a copy of their video, caption or profile details, and we don&rsquo;t sell or share them.",
+            "When a creator opens the My videos page, the tool also reads from TikTok, with their permission, their follower, following, like and video totals and a list of their public videos with each video&rsquo;s title, description, cover image, post date and view, like, comment and share counts, only to show them on that page. We don&rsquo;t keep these either.",
             "Another creator&rsquo;s TikTok access token is kept only in their own browser tab, never on our systems. It is removed when they sign out or close the tab, signing out also cancels it with TikTok, and it expires on its own within two hours. They can also remove Media Publisher from the connected apps in their TikTok settings at any time. To stop misuse, the posting tool limits each TikTok account to 10 posts a day. For that it keeps a scrambled (one-way hashed) form of the account&rsquo;s TikTok ID with that day&rsquo;s post count, which can&rsquo;t be turned back into the ID and is deleted the next day.",
             "The TikTok access tokens for our own accounts are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app.",
             'Our use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms" style="text-decoration:underline">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" style="text-decoration:underline">Google Privacy Policy</a>.']),
@@ -195,7 +196,7 @@ def build():
     tt_signin = """  <section class="hero">
     <span class="badge">For TikTok creators</span>
     <h1>Post your videos to TikTok with Basan Co</h1>
-    <p class="lead">Connect your own TikTok account, choose a video, write your caption and pick who can see it. Basan Co sends it to TikTok only when you press Post.</p>
+    <p class="lead">Connect your own TikTok account, choose a video, write your caption and pick who can see it. Basan Co sends it to TikTok only when you press Post, and shows how your videos are doing.</p>
     <div class="btn-row"><button type="button" class="btn btn-primary" id="tt-login">Continue with TikTok</button></div>
     <p class="tt-msg" id="tt-msg"></p>
   </section>
@@ -203,9 +204,10 @@ def build():
     <div class="tt-panel">
       <h2>What Basan Co can do with your TikTok account</h2>
       <ul class="tt-list">
-        <li>Show your TikTok display name and profile picture, so you can see which account you're posting to.</li>
+        <li>Show your TikTok display name and profile picture, so you can see which account you're using.</li>
         <li>Upload a video you choose, either as a post with the caption and settings you pick, or to your TikTok drafts to finish in the TikTok app.</li>
-        <li>Nothing else. It doesn't read your followers, messages or other videos, and it never posts without you pressing the button.</li>
+        <li>Show your public videos with their view, like, comment and share counts, and your follower and like totals, on your My videos page.</li>
+        <li>Nothing else. It doesn't read your messages or anyone else's account, and it never posts without you pressing the button.</li>
       </ul>
       <p class="tt-hint">TikTok will ask you to allow Media Publisher, the Basan Co posting app, and shows exactly what it can do before you continue. Your sign-in stays only in this browser tab, is removed when you sign out or close the tab, and Basan Co doesn't save it. You can also remove Media Publisher from the connected apps in your TikTok settings at any time.</p>
       <p class="tt-hint">See our <a class="u" href="/privacy/">Privacy Policy</a> and <a class="u" href="/terms/">Terms of Service</a>.</p>
@@ -218,7 +220,7 @@ def build():
     tt_post = """  <section class="tt-wrap" style="padding-top:36px">
     <div class="tt-panel tt-account">
       <div class="tt-who"><img id="tt-avatar" alt="" src="/assets/logo.svg"><div><div class="name" id="tt-name">Loading your TikTok account...</div><div class="handle" id="tt-handle"></div></div></div>
-      <button type="button" class="btn" id="tt-logout">Sign out</button>
+      <div class="tt-actions"><a class="btn" href="/tiktok/videos/" id="tt-videos-link">My videos</a><button type="button" class="btn" id="tt-logout">Sign out</button></div>
     </div>
     <p class="tt-msg" id="tt-top-msg"></p>
     <form id="tt-form" autocomplete="off">
@@ -275,6 +277,32 @@ def build():
     write("/tiktok/post/", page("/tiktok/post/", "Post to TikTok — Basan Co",
                                 "Choose a video, caption and audience, then post to your TikTok account.", tt_post, tt_head)
           .replace("<body>", '<body data-tt="post">', 1))
+
+    tt_videos = """  <section class="tt-wrap" style="padding-top:36px">
+    <div class="tt-panel tt-account">
+      <div class="tt-who"><img id="tt-avatar" alt="" src="/assets/logo.svg"><div><div class="name" id="tt-name">Loading your TikTok account...</div><div class="handle" id="tt-handle"></div></div></div>
+      <div class="tt-actions"><a class="btn" href="/tiktok/post/">Post a video</a><button type="button" class="btn" id="tt-logout">Sign out</button></div>
+    </div>
+    <p class="tt-msg" id="tt-top-msg"></p>
+    <div class="tt-panel">
+      <h2>Your account</h2>
+      <div class="tt-stats">
+        <div><span class="num" id="tt-followers">&ndash;</span><span class="lbl">Followers</span></div>
+        <div><span class="num" id="tt-likes">&ndash;</span><span class="lbl">Likes</span></div>
+        <div><span class="num" id="tt-vcount">&ndash;</span><span class="lbl">Videos</span></div>
+      </div>
+    </div>
+    <div class="tt-panel">
+      <div class="tt-head"><h2>Your videos</h2><button type="button" class="btn" id="tt-refresh">Refresh</button></div>
+      <p class="tt-hint" style="margin-bottom:12px">Your public TikTok videos, newest first, with the counts TikTok reports right now.</p>
+      <div id="tt-vlist"></div>
+      <button type="button" class="btn" id="tt-more" style="display:none;margin-top:12px">Load more</button>
+      <p class="tt-msg" id="tt-vmsg"></p>
+    </div>
+  </section>"""
+    write("/tiktok/videos/", page("/tiktok/videos/", "My TikTok videos — Basan Co",
+                                  "See your TikTok videos with their views, likes, comments and shares.", tt_videos, tt_head)
+          .replace("<body>", '<body data-tt="videos">', 1))
 
     style = """  <style>
     .contact-card { max-width: 680px; margin-top: 20px; }
