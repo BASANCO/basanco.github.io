@@ -260,6 +260,7 @@ def build():
         </div>
         <p class="tt-declare" id="tt-declare"></p>
         <span id="tt-post-wrap" style="display:inline-block"><button type="button" class="btn btn-primary" id="tt-post" disabled>Post</button></span>
+        <button type="button" class="btn" id="tt-cancel">Cancel</button>
       </div>
       <div class="tt-panel" id="tt-inbox">
         <h2>Or send it to your TikTok drafts</h2>
@@ -268,6 +269,7 @@ def build():
       </div>
     </form>
     <div class="tt-progress" id="tt-progress"><div id="tt-bar"></div></div>
+    <button type="button" class="btn" id="tt-stop" style="margin-top:12px;display:none">Stop upload</button>
     <p class="tt-msg" id="tt-status"></p>
   </section>"""
     write("/tiktok/post/", page("/tiktok/post/", "Post to TikTok — Basan Co",
