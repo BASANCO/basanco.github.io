@@ -28,10 +28,10 @@
   function hasScope(s, sc) { return String(s.scope || "").split(",").map(function (x) { return x.trim(); }).indexOf(sc) >= 0; }
   function configured() { return !!(CFG.clientKey && CFG.helperUrl); }
 
-  function helper(action, payload) {
+  function helper(action, payload, signal) {
     var body = JSON.stringify(Object.assign({ action: action }, payload || {}));
     // A plain-text POST keeps this a "simple" request, which Apps Script web apps accept from any site.
-    return fetch(CFG.helperUrl, { method: "POST", body: body }).then(function (res) {
+    return fetch(CFG.helperUrl, { method: "POST", body: body, signal: signal }).then(function (res) {
       if (!res.ok) throw new Error("The Basan Co helper did not answer (HTTP " + res.status + "). Please try again.");
       return res.json();
     }).then(function (out) {
@@ -102,8 +102,10 @@
       comment: $("tt-comment"), duet: $("tt-duet"), stitch: $("tt-stitch"),
       disclose: $("tt-disclose"), discloseBox: $("tt-disclose-box"), yourBrand: $("tt-your-brand"), branded: $("tt-branded"),
       label: $("tt-label"), bcNote: $("tt-bc-note"), declare: $("tt-declare"), post: $("tt-post"), postWrap: $("tt-post-wrap"),
-      direct: $("tt-direct"), inbox: $("tt-inbox"), inboxBtn: $("tt-inbox-btn"), progress: $("tt-progress"), bar: $("tt-bar"), status: $("tt-status")
+      direct: $("tt-direct"), inbox: $("tt-inbox"), inboxBtn: $("tt-inbox-btn"), progress: $("tt-progress"), bar: $("tt-bar"), status: $("tt-status"),
+      cancel: $("tt-cancel"), stop: $("tt-stop")
     };
+    var stopUpload = null; // set while a video is uploading
 
     el.logout.addEventListener("click", function () {
       el.logout.disabled = true;
@@ -114,6 +116,9 @@
 
     show(el.direct, canDirect);
     show(el.inbox, canInbox);
+    // Cancel sits beside the main button: Post, or Send to TikTok drafts when posting isn't allowed.
+    if (!canDirect && canInbox) el.inboxBtn.parentNode.insertBefore(el.cancel, el.inboxBtn.nextSibling);
+    show(el.stop, false);
     if (!canDirect && !canInbox) msg(el.top, "TikTok didn't give Basan Co permission to upload. Sign out, sign in again and allow uploads.", "err");
 
     // Always read the creator's latest info when the screen opens.
@@ -233,6 +238,18 @@
     });
     el.inboxBtn.addEventListener("click", function () { send("inbox", null); });
 
+    // Cancel: clear the screen before posting. Nothing has gone to TikTok yet, so nothing counts.
+    el.cancel.addEventListener("click", function () {
+      if (busy) return;
+      durationOk = true;
+      msg(el.fileMsg, ""); msg(el.status, ""); show(el.progress, false);
+      el.preview.removeAttribute("src");
+      done(true);
+      msg(el.status, "Cleared. Nothing was sent to TikTok.");
+    });
+    // Stop upload: stop sending the rest of the video. TikTok never posts an unfinished upload.
+    el.stop.addEventListener("click", function () { if (stopUpload) stopUpload(); });
+
     function readPart(blob) {
       return new Promise(function (resolve, reject) {
         var r = new FileReader();
@@ -252,13 +269,22 @@
       msg(el.status, "Starting the upload to TikTok...");
       var req = { token: token, mode: mode, video_size: size, chunk_size: chunkSize, total_chunk_count: count };
       if (postInfo) req.post_info = postInfo;
-      helper("init", req).then(function (init) {
+      var ctrl = window.AbortController ? new AbortController() : null, stopped = false;
+      stopUpload = function () {
+        stopped = true; el.stop.disabled = true;
+        msg(el.status, "Stopping the upload...");
+        if (ctrl) ctrl.abort();
+      };
+      el.stop.disabled = false; show(el.stop, true);
+      var sig = ctrl ? ctrl.signal : undefined;
+      helper("init", req, sig).then(function (init) {
         var i = 0;
         function next() {
+          if (stopped) throw new Error("stopped");
           if (i >= count) return init;
           var start = i * chunkSize, end = (i === count - 1) ? size : start + chunkSize;
           return readPart(f.slice(start, end)).then(function (b64) {
-            return helper("chunk", { upload_url: init.upload_url, start: start, end: end - 1, total: size, mime: f.type, data: b64 });
+            return helper("chunk", { upload_url: init.upload_url, start: start, end: end - 1, total: size, mime: f.type, data: b64 }, sig);
           }).then(function () {
             i++;
             el.bar.style.width = Math.round((i / count) * 100) + "%";
@@ -268,10 +294,12 @@
         }
         return next();
       }).then(function (init) {
+        stopUpload = null; show(el.stop, false); // TikTok has the whole video now
         msg(el.status, "Uploaded. TikTok is processing your video, which can take a few minutes. You can keep this page open to see when it's done.");
         poll(init.publish_id, 0);
       }).catch(function (e) {
-        msg(el.status, friendly(e), "err");
+        if (stopped) msg(el.status, "Upload stopped. Nothing was posted. A stopped upload may still count toward this account's 10 posts a day.");
+        else msg(el.status, friendly(e), "err");
         done();
       });
     }
@@ -293,6 +321,7 @@
 
     function done(finished) {
       busy = false;
+      stopUpload = null; show(el.stop, false); show(el.progress, false);
       Array.prototype.forEach.call(el.form.elements, function (x) { x.disabled = false; });
       // put back the switches TikTok has turned off for this account
       if (creator) {
