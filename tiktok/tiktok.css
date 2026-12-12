@@ -1,0 +1,35 @@
+/* Basan Co TikTok tool */
+.tt-wrap { max-width: 760px; }
+.tt-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 18px; }
+.tt-panel h2 { font-size: 1.15rem; margin-bottom: 12px; }
+.tt-list { padding-left: 20px; color: #d1d5db; }
+.tt-list li { margin-bottom: 8px; }
+.tt-msg { margin-top: 12px; color: var(--muted); }
+.tt-msg.err { color: #f87171; }
+.tt-msg.ok { color: #4ade80; }
+.tt-account { display: flex; align-items: center; gap: 14px; justify-content: space-between; flex-wrap: wrap; }
+.tt-who { display: flex; align-items: center; gap: 12px; }
+.tt-who img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: var(--surface-2); border: 1px solid var(--border); }
+.tt-who .name { font-weight: 700; }
+.tt-who .handle { color: var(--muted); font-size: 0.9rem; }
+.tt-field { margin-bottom: 18px; }
+.tt-field > label, .tt-field > .tt-label { display: block; font-weight: 600; margin-bottom: 6px; }
+.tt-field input[type=file], .tt-field textarea, .tt-field select { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.04); color: inherit; font: inherit; }
+.tt-field select option { background: var(--surface); color: var(--text); }
+.tt-field textarea { min-height: 110px; resize: vertical; }
+.tt-hint { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+.tt-preview { width: 100%; max-height: 420px; border-radius: 10px; background: #000; margin-top: 10px; display: none; }
+.tt-checks label { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: #d1d5db; }
+.tt-checks label.off { opacity: 0.45; }
+.tt-checks input { width: 18px; height: 18px; accent-color: var(--accent); }
+.tt-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tt-sub { margin: 12px 0 0 4px; padding-left: 14px; border-left: 2px solid var(--border); display: none; }
+.tt-note { background: rgba(217,119,6,0.12); border: 1px solid rgba(217,119,6,0.4); border-radius: 8px; padding: 10px 12px; color: #fde68a; font-size: 0.9rem; margin-top: 10px; }
+.tt-declare { color: #d1d5db; font-size: 0.92rem; margin: 6px 0 14px; }
+.tt-declare a, .tt-panel a.u { text-decoration: underline; }
+.tt-progress { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 12px; display: none; }
+.tt-progress div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+button.btn { cursor: pointer; font: inherit; color: inherit; }
+button.btn-primary { color: #fff; }
+button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
