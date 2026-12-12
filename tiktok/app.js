@@ -1,4 +1,4 @@
-/* Basan Co TikTok tool: sign-in (/tiktok/) and post screen (/tiktok/post/).
+/* Basan Co TikTok tool: sign-in (/tiktok/), post screen (/tiktok/post/) and My videos (/tiktok/videos/).
    The access token lives only in this browser tab (sessionStorage) and is never saved by Basan Co.
    Calls that need the client secret, or that TikTok does not allow from a browser, go through the
    Basan Co helper (Google Apps Script), which passes them straight to TikTok. */
@@ -48,7 +48,7 @@
   function friendly(err) {
     var c = err && err.code;
     if (c === "access_token_invalid" || c === "no_token") return "Your TikTok sign-in has ended. Please sign in again.";
-    if (c === "scope_not_authorized") return "TikTok didn't give Basan Co permission for this. Sign out, sign in again and allow posting.";
+    if (c === "scope_not_authorized") return "TikTok didn't give Basan Co permission for this. Sign out, sign in again and allow everything Basan Co asks for.";
     if (c === "rate_limit_exceeded") return "TikTok asked us to slow down. Please wait a minute and try again.";
     if (c === "spam_risk_too_many_posts") return "TikTok says this account has posted too many times today. Please try again tomorrow.";
     if (c === "spam_risk_too_many_pending_share") return "TikTok allows 5 drafts waiting in your inbox at a time. Finish or delete one in the TikTok app, then try again.";
@@ -362,9 +362,94 @@
     }
   }
 
+  /* ---------- My videos page (/tiktok/videos/) ---------- */
+  function initVideos() {
+    var s = getSession();
+    if (!isValid(s) || !configured()) { sessionStorage.removeItem(SESSION_KEY); location.replace("/tiktok/"); return; }
+    var token = s.access_token;
+    var el = {
+      avatar: $("tt-avatar"), name: $("tt-name"), handle: $("tt-handle"), logout: $("tt-logout"), top: $("tt-top-msg"),
+      followers: $("tt-followers"), likes: $("tt-likes"), vcount: $("tt-vcount"),
+      list: $("tt-vlist"), more: $("tt-more"), refresh: $("tt-refresh"), vmsg: $("tt-vmsg")
+    };
+    var cursor = null, loading = false;
+
+    el.logout.addEventListener("click", function () {
+      el.logout.disabled = true;
+      helper("revoke", { token: token }).catch(function () {}).then(function () {
+        sessionStorage.removeItem(SESSION_KEY); location.replace("/tiktok/");
+      });
+    });
+    function num(n) { return typeof n === "number" ? n.toLocaleString() : "\u2013"; }
+    function ended(e) {
+      if (e && e.code === "access_token_invalid") { sessionStorage.removeItem(SESSION_KEY); location.replace("/tiktok/"); return true; }
+      return false;
+    }
+
+    var canStats = hasScope(s, "user.info.stats"), canList = hasScope(s, "video.list");
+    if (!canStats || !canList) {
+      msg(el.top, "TikTok didn't give Basan Co permission to read your videos and counts. Sign out, sign in again and allow them.", "err");
+    }
+
+    function loadStats() {
+      return helper(canStats ? "stats" : "user_info", { token: token }).then(function (d) {
+        var u = (d && d.user) || {};
+        if (u.avatar_url) el.avatar.src = u.avatar_url;
+        el.name.textContent = u.display_name || "Your TikTok account";
+        el.handle.textContent = u.username ? "@" + u.username : "";
+        el.followers.textContent = num(u.follower_count);
+        el.likes.textContent = num(u.likes_count);
+        el.vcount.textContent = num(u.video_count);
+      }).catch(function (e) { if (!ended(e)) msg(el.top, friendly(e), "err"); });
+    }
+
+    function row(v) {
+      var a = document.createElement("a");
+      a.className = "tt-video"; a.href = v.share_url || "#"; a.target = "_blank"; a.rel = "noopener";
+      var img = document.createElement("img"); img.alt = ""; img.loading = "lazy";
+      if (v.cover_image_url) img.src = v.cover_image_url;
+      var body = document.createElement("div"); body.className = "tt-vbody";
+      var t = document.createElement("div"); t.className = "tt-vtitle";
+      t.textContent = v.title || v.video_description || "Untitled video";
+      var d = document.createElement("div"); d.className = "tt-hint";
+      d.textContent = v.create_time ? new Date(v.create_time * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+      var c = document.createElement("div"); c.className = "tt-vcounts";
+      [["Views", v.view_count], ["Likes", v.like_count], ["Comments", v.comment_count], ["Shares", v.share_count]].forEach(function (p) {
+        var sp = document.createElement("span"); var b = document.createElement("strong");
+        b.textContent = num(p[1]); sp.appendChild(b); sp.appendChild(document.createTextNode(" " + p[0])); c.appendChild(sp);
+      });
+      body.appendChild(t); body.appendChild(d); body.appendChild(c);
+      a.appendChild(img); a.appendChild(body);
+      return a;
+    }
+
+    function loadVideos(reset) {
+      if (loading || !canList) return;
+      loading = true; el.more.disabled = true; el.refresh.disabled = true;
+      if (reset) { cursor = null; el.list.textContent = ""; }
+      msg(el.vmsg, "Loading your videos...");
+      var req = { token: token };
+      if (cursor !== null) req.cursor = cursor;
+      helper("videos", req).then(function (d) {
+        var vids = (d && d.videos) || [];
+        vids.forEach(function (v) { el.list.appendChild(row(v)); });
+        cursor = d && d.cursor;
+        show(el.more, !!(d && d.has_more));
+        msg(el.vmsg, el.list.children.length ? "" : "No public videos yet.");
+      }).catch(function (e) { if (!ended(e)) msg(el.vmsg, friendly(e), "err"); })
+        .then(function () { loading = false; el.more.disabled = false; el.refresh.disabled = false; });
+    }
+
+    el.more.addEventListener("click", function () { loadVideos(false); });
+    el.refresh.addEventListener("click", function () { loadStats(); loadVideos(true); });
+    loadStats();
+    loadVideos(true);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var page = document.body.getAttribute("data-tt");
     if (page === "signin") initSignIn();
     if (page === "post") initPost();
+    if (page === "videos") initVideos();
   });
 })();
