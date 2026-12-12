@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 BASE = "https://basanco.github.io"
-UPDATED = "December 11, 2026"
+UPDATED = "December 12, 2026"
 OUT = Path(__file__).parent
 CONTACT_ENDPOINT = "https://script.google.com/macros/s/AKfycbylb2V9t6MbP1GTLpbybeaXZgRMhY4y_IeiEPRrFz2dgXzgUP88FSII16YwrRo1k4ZbIQ/exec"
 
@@ -26,7 +26,7 @@ BRANDS = [
     ("Smart Shelf Picks", "Website · Social",
      "A small, independent U.S. shopping guide: useful finds and real deals, with clearly marked affiliate links.",
      [("Website", "https://smartshelfpicks.github.io"), ("Pinterest", "https://www.pinterest.com/smartshelfpicks/"),
-      ("Instagram", "https://www.instagram.com/smartshelfpicks/"), ("TikTok", "https://www.tiktok.com/@smart.shelf.picks"),
+      ("Instagram", "https://www.instagram.com/smartshelfpicks/"), ("TikTok", "https://www.tiktok.com/@smartshelfpicks"),
       ("Facebook", "https://www.facebook.com/smartshelfpicks")]),
 ]
 BRAND_NAMES = "ShadowMindex, QuietEscapeCanopy, FixWisely and Smart Shelf Picks"
@@ -145,6 +145,8 @@ def build():
         ("4. Platforms and APIs", [
             "We use official platform APIs (including the YouTube Data API, YouTube Analytics API, Meta Graph API for Facebook, Instagram and Threads, TikTok Content Posting API and Pinterest API) only to publish and manage our own channels and accounts, and to read summary statistics about our own posts.",
             "Our apps are used only by us. They do not offer login to the public and do not collect, store or process personal data of other users. We do not sell, rent or harvest anyone's personal information.",
+            "<strong>Pinterest.</strong> Our Pinterest app, &ldquo;Basan Co Pin Publisher&rdquo;, connects only to Pinterest business accounts that we own (such as Smart Shelf Picks), and each account connects through Pinterest's own sign-in and consent screen (OAuth). With that permission it creates Pins on our own boards, each one chosen and scheduled by us, reads our own boards to pick where a Pin goes, and reads analytics for our own Pins and account. It does not read, follow, save, comment on or message other Pinners, and it does not collect or store any other Pinner's data.",
+            "The Pinterest access tokens for our own accounts are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app. Pin analytics for our own accounts are used only to decide what to post next.",
             'Our use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms" style="text-decoration:underline">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" style="text-decoration:underline">Google Privacy Policy</a>.']),
         ("5. Data retention and deletion", ['See our <a href="/data-deletion/" style="text-decoration:underline">User Data Deletion &amp; Retention</a> page.']),
         ("6. Children", ["Our websites are not directed at children under 13, and we do not knowingly collect information from them."]),
@@ -174,7 +176,7 @@ def build():
             "Access tokens for our own accounts are kept only while we use them and are deleted when an app is disconnected. Summary statistics for our own posts are kept as long as they are needed to run our channels.",
             "Contact form messages are kept only as long as needed to reply. We do not keep personal data about viewers, followers or other users."]),
         ("4. How to request deletion", ['If you believe we hold any data about you and want it deleted, send us a message through our <a href="/contact/" style="text-decoration:underline">contact form</a> with the subject &ldquo;Data deletion request&rdquo;, or message any of our brands on their official social accounts. We will delete any data related to you within 30 days and confirm by reply.']),
-        ("5. Removing an app from your account", ["You can remove an app yourself at any time: on Facebook go to Settings &amp; privacy &rarr; Settings &rarr; Apps and websites, find the app and choose Remove. On Google, go to your Google Account &rarr; Security &rarr; Third-party apps with account access."]),
+        ("5. Removing an app from your account", ["You can remove an app yourself at any time: on Facebook go to Settings &amp; privacy &rarr; Settings &rarr; Apps and websites, find the app and choose Remove. On Google, go to your Google Account &rarr; Security &rarr; Third-party apps with account access. On Pinterest and TikTok, remove the app from the list of connected apps in your account settings, which ends its access right away."]),
     ])
     write("/data-deletion/", page("/data-deletion/", "User Data Deletion & Retention — Basan Co",
                                                  "How Basan Co retains and deletes data, and how to request deletion.", dd))
