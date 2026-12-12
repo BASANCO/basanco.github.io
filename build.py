@@ -1,6 +1,8 @@
 """Builds the Basan Co site (static HTML). Run: python3 build.py   (writes folder/index.html pages next to it, so URLs are /privacy/ etc.).
 Edit the BRANDS list or the page texts below, then rebuild. BASE changes once a custom domain is added."""
+import hashlib
 import json
+import os
 from pathlib import Path
 
 BASE = "https://basanco.github.io"
@@ -191,8 +193,11 @@ def build():
                                                  "How Basan Co retains and deletes data, and how to request deletion.", dd))
 
     # TikTok posting tool: public sign-in (/tiktok/, also the Login Kit redirect) and the post screen (/tiktok/post/).
-    tt_head = ('  <link rel="stylesheet" href="/tiktok/tiktok.css">\n'
-               '  <script src="/tiktok/config.js"></script>\n  <script src="/tiktok/app.js"></script>\n')
+    # A version tag from each file's contents, so phones load new code at once instead of an old cached copy.
+    def _v(name):
+        return hashlib.sha256(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tiktok", name), "rb").read()).hexdigest()[:10]
+    tt_head = ('  <link rel="stylesheet" href="/tiktok/tiktok.css?v=' + _v("tiktok.css") + '">\n'
+               '  <script src="/tiktok/config.js?v=' + _v("config.js") + '"></script>\n  <script src="/tiktok/app.js?v=' + _v("app.js") + '"></script>\n')
     tt_signin = """  <section class="hero">
     <span class="badge">For TikTok creators</span>
     <h1>Post your videos to TikTok with Basan Co</h1>
