@@ -98,7 +98,7 @@
     if (!isValid(s) || !configured()) { sessionStorage.removeItem(SESSION_KEY); location.replace("/tiktok/"); return; }
     var token = s.access_token;
     var canDirect = hasScope(s, "video.publish"), canInbox = hasScope(s, "video.upload");
-    var creator = null, busy = false, durationOk = true;
+    var creator = null, busy = false, durationOk = true, sizeOk = true;
 
     var el = {
       avatar: $("tt-avatar"), name: $("tt-name"), handle: $("tt-handle"), logout: $("tt-logout"), top: $("tt-top-msg"),
@@ -180,7 +180,7 @@
 
     el.file.addEventListener("change", function () {
       var f = el.file.files[0];
-      durationOk = true; msg(el.fileMsg, "");
+      durationOk = true; sizeOk = true; msg(el.fileMsg, "");
       if (!f) { show(el.preview, false); update(); return; }
       if (["video/mp4", "video/quicktime", "video/webm"].indexOf(f.type) < 0) {
         msg(el.fileMsg, "Please choose an MP4, MOV or WebM video.", "err"); el.file.value = ""; show(el.preview, false); update(); return;
@@ -188,6 +188,15 @@
       el.preview.src = URL.createObjectURL(f) + "#t=0.1"; // #t shows the first frame on iPhone
       show(el.preview, true);
       el.preview.onloadedmetadata = function () {
+        // TikTok refuses videos whose width or height is outside 360 to 4096 pixels (picture_size_check_failed),
+        // so stop them here before they use up one of the day's posts. 0 means the browser couldn't tell.
+        var w = el.preview.videoWidth, h = el.preview.videoHeight;
+        if (w && h && (Math.min(w, h) < 360 || Math.max(w, h) > 4096)) {
+          sizeOk = false;
+          msg(el.fileMsg, "This video is " + w + " x " + h + " pixels. TikTok only takes videos between 360 and 4096 pixels on each side, so please export it at 1080p and choose it again.", "err");
+          update();
+          return;
+        }
         var max = creator && creator.max_video_post_duration_sec;
         if (max && el.preview.duration > max) {
           durationOk = false;
@@ -235,11 +244,11 @@
 
       var file = el.file.files[0];
       var needDisclosure = on && !yb && !bc;
-      var ready = !busy && canDirect && creator && !el.post.dataset.blocked && file && durationOk && priv &&
+      var ready = !busy && canDirect && creator && !el.post.dataset.blocked && file && durationOk && sizeOk && priv &&
         !needDisclosure && !(on && bc && priv === "SELF_ONLY");
       el.post.disabled = !ready;
       el.postWrap.title = needDisclosure ? NEED_DISCLOSURE : "";
-      el.inboxBtn.disabled = busy || !canInbox || !file;
+      el.inboxBtn.disabled = busy || !canInbox || !file || !sizeOk;
     }
     function link(href, text) { var a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = text; return a; }
 
@@ -261,7 +270,7 @@
     // Cancel: clear the screen before posting. Nothing has gone to TikTok yet, so nothing counts.
     el.cancel.addEventListener("click", function () {
       if (busy) return;
-      durationOk = true;
+      durationOk = true; sizeOk = true;
       msg(el.fileMsg, ""); msg(el.status, ""); showBar(false);
       el.preview.removeAttribute("src");
       done(true);
