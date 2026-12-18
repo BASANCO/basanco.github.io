@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pins and boards — Basan Co Pin Publisher</title>
+  <meta name="description" content="Create boards and post Pins to Basan Co's own Pinterest accounts.">
+  <link rel="canonical" href="https://basanco.github.io/pinterest/post/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="facebook-domain-verification" content="6kl0talxwyc3fd7uh89pgm9y7p3mi7" />
+  <meta property="og:site_name" content="Basan Co">
+  <meta property="og:title" content="Pins and boards — Basan Co Pin Publisher">
+  <meta property="og:description" content="Create boards and post Pins to Basan Co's own Pinterest accounts.">
+  <meta property="og:url" content="https://basanco.github.io/pinterest/post/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://basanco.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/tiktok/tiktok.css?v=d64d859e6b">
+  <link rel="stylesheet" href="/pinterest/pinterest.css?v=e7b0cd1c08">
+  <script src="/pinterest/config.js?v=de28ba013e"></script>
+  <script src="/pinterest/app.js?v=b63decd873"></script>
+</head>
+<body data-pn="post">
+<header>
+  <div class="container nav">
+    <a href="/" class="brand"><img src="/assets/logo.svg" alt="" width="36" height="36" style="border:0;border-radius:9px"><span>Basan Co</span></a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/data-deletion/">Data deletion</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="tt-wrap" style="padding-top:36px">
+    <div class="tt-panel tt-account">
+      <div class="tt-who"><img id="pn-avatar" alt="" src="/assets/logo.svg"><div><div class="name" id="pn-name">Loading your Pinterest account...</div><div class="handle" id="pn-handle"></div></div></div>
+      <div class="tt-actions"><a class="btn" href="/pinterest/analytics/">Analytics</a><button type="button" class="btn" id="pn-logout">Sign out</button></div>
+    </div>
+    <p class="tt-msg" id="pn-top-msg"></p>
+    <div class="tt-panel">
+      <h2>Where to post</h2>
+      <div class="pn-modes">
+        <label><input type="radio" name="pn-mode" id="pn-mode-live"> Live Pinterest</label>
+        <label><input type="radio" name="pn-mode" id="pn-mode-test"> Test mode <span class="pn-badge">only you see it</span></label>
+      </div>
+      <div class="tt-note" id="pn-mode-note"></div>
+    </div>
+    <div class="tt-panel" id="pn-connect" style="display:none">
+      <p class="tt-hint" style="margin-bottom:12px">Connect your Pinterest account for this mode. Each mode has its own sign-in.</p>
+      <button type="button" class="btn btn-primary" id="pn-connect-btn">Connect Pinterest</button>
+    </div>
+    <div id="pn-work" style="display:none">
+      <div class="tt-panel">
+        <h2>Board</h2>
+        <div class="tt-field">
+          <label for="pn-board">Post to this board</label>
+          <select id="pn-board"><option value="" selected disabled>Loading your boards...</option></select>
+        </div>
+        <div class="tt-field">
+          <span class="tt-label">Or create a new board</span>
+          <div class="pn-row">
+            <input type="text" id="pn-new-name" maxlength="50" placeholder="Board name">
+            <input type="text" id="pn-new-desc" maxlength="500" placeholder="Description (optional)">
+          </div>
+          <button type="button" class="btn" id="pn-new-btn" style="margin-top:10px">Create board</button>
+          <p class="tt-msg" id="pn-board-msg"></p>
+        </div>
+      </div>
+      <div class="tt-panel">
+        <h2>Your Pin</h2>
+        <div class="tt-field">
+          <label for="pn-file">Choose an image (JPEG or PNG, under 10 MB)</label>
+          <input type="file" id="pn-file" accept="image/jpeg,image/png">
+          <div class="tt-hint">Or paste an image address:</div>
+          <input type="url" id="pn-url" placeholder="https://..." style="margin-top:6px">
+          <img id="pn-preview" class="pn-preview" alt="">
+          <p class="tt-msg" id="pn-file-msg"></p>
+        </div>
+        <div class="tt-field"><label for="pn-title">Title</label><input type="text" id="pn-title" maxlength="100" placeholder="Up to 100 characters"></div>
+        <div class="tt-field">
+          <label for="pn-desc">Description</label>
+          <textarea id="pn-desc" maxlength="800" placeholder="Up to 800 characters"></textarea>
+          <div class="tt-hint" id="pn-desc-count">0 / 800</div>
+        </div>
+        <div class="tt-field"><label for="pn-link">Link</label><input type="url" id="pn-link" placeholder="https://... where the Pin leads"></div>
+        <div class="tt-field"><label for="pn-alt">Alt text</label><input type="text" id="pn-alt" maxlength="500" placeholder="Describe the image for people using screen readers"></div>
+        <button type="button" class="btn btn-primary" id="pn-post" disabled>Post Pin</button>
+        <button type="button" class="btn" id="pn-cancel">Cancel</button>
+        <p class="tt-msg" id="pn-status"></p>
+      </div>
+      <div class="tt-panel">
+        <h2>Recent Pins</h2>
+        <div id="pn-pins"></div>
+        <button type="button" class="btn" id="pn-more-pins" style="display:none;margin-top:12px">Load more</button>
+        <p class="tt-msg" id="pn-pins-msg"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div>&copy; 2026 Basan Co. Independent media and publishing.</div>
+    <div class="footer-links">
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/">Terms of Service</a>
+      <a href="/data-deletion/">Data Deletion</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
