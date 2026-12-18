@@ -309,6 +309,141 @@ def build():
                                   "See your TikTok videos with their views, likes, comments and shares.", tt_videos, tt_head)
           .replace("<body>", '<body data-tt="videos">', 1))
 
+    # Pinterest tool for Basan Co's own accounts: sign-in (/pinterest/, also the OAuth redirect),
+    # Pins and boards (/pinterest/post/) and analytics (/pinterest/analytics/). Not linked from the menus.
+    def _pv(name):
+        return hashlib.sha256(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pinterest", name), "rb").read()).hexdigest()[:10]
+    pn_head = ('  <meta name="robots" content="noindex">\n'
+               '  <link rel="stylesheet" href="/tiktok/tiktok.css?v=' + _v("tiktok.css") + '">\n'
+               '  <link rel="stylesheet" href="/pinterest/pinterest.css?v=' + _pv("pinterest.css") + '">\n'
+               '  <script src="/pinterest/config.js?v=' + _pv("config.js") + '"></script>\n  <script src="/pinterest/app.js?v=' + _pv("app.js") + '"></script>\n')
+    pn_account = """    <div class="tt-panel tt-account">
+      <div class="tt-who"><img id="pn-avatar" alt="" src="/assets/logo.svg"><div><div class="name" id="pn-name">Loading your Pinterest account...</div><div class="handle" id="pn-handle"></div></div></div>
+      <div class="tt-actions">{links}<button type="button" class="btn" id="pn-logout">Sign out</button></div>
+    </div>
+    <p class="tt-msg" id="pn-top-msg"></p>"""
+    pn_signin = """  <section class="hero">
+    <span class="badge">Basan Co Pin Publisher</span>
+    <h1>Post Pins and see analytics for Basan Co's Pinterest accounts</h1>
+    <p class="lead">This page is for Basan Co's own Pinterest accounts, such as Smart Shelf Picks. Connect an account to create boards, post Pins you choose and see how they're doing.</p>
+    <div class="btn-row"><button type="button" class="btn btn-primary" id="pn-login">Continue with Pinterest</button><button type="button" class="btn" id="pn-login-test">Continue in Test mode</button></div>
+    <p class="tt-msg" id="pn-msg"></p>
+  </section>
+  <section class="tt-wrap">
+    <div class="tt-panel">
+      <h2>What Basan Co Pin Publisher can do with the account</h2>
+      <ul class="tt-list">
+        <li>Show the account's name and profile picture, so you can see which account you're using.</li>
+        <li>List its boards, create a new board, and post a Pin you choose, with the image, title, description and link you enter.</li>
+        <li>Show the account's Pins and their analytics: impressions, saves, Pin clicks and link clicks.</li>
+        <li>Nothing else. It doesn't read, follow or message other Pinners, and it never posts without you pressing the button.</li>
+      </ul>
+      <p class="tt-hint">Pinterest asks you to allow Basan Co Pin Publisher and shows what it can do before you continue. Only Basan Co's own accounts can connect. The sign-in stays only in this browser tab and is removed when you sign out or close the tab. You can also remove Basan Co Pin Publisher from the connected apps in your Pinterest settings at any time.</p>
+      <p class="tt-hint">Test mode uses Pinterest's sandbox: Pins and boards made there are visible only to you. See our <a class="u" href="/privacy/">Privacy Policy</a> and <a class="u" href="/terms/">Terms of Service</a>.</p>
+    </div>
+  </section>"""
+    write("/pinterest/", page("/pinterest/", "Pinterest — Basan Co Pin Publisher",
+                              "Basan Co Pin Publisher: post Pins and see analytics for Basan Co's own Pinterest accounts.", pn_signin, pn_head)
+          .replace("<body>", '<body data-pn="signin">', 1))
+
+    pn_post = """  <section class="tt-wrap" style="padding-top:36px">
+""" + pn_account.replace("{links}", '<a class="btn" href="/pinterest/analytics/">Analytics</a>') + """
+    <div class="tt-panel">
+      <h2>Where to post</h2>
+      <div class="pn-modes">
+        <label><input type="radio" name="pn-mode" id="pn-mode-live"> Live Pinterest</label>
+        <label><input type="radio" name="pn-mode" id="pn-mode-test"> Test mode <span class="pn-badge">only you see it</span></label>
+      </div>
+      <div class="tt-note" id="pn-mode-note"></div>
+    </div>
+    <div class="tt-panel" id="pn-connect" style="display:none">
+      <p class="tt-hint" style="margin-bottom:12px">Connect your Pinterest account for this mode. Each mode has its own sign-in.</p>
+      <button type="button" class="btn btn-primary" id="pn-connect-btn">Connect Pinterest</button>
+    </div>
+    <div id="pn-work" style="display:none">
+      <div class="tt-panel">
+        <h2>Board</h2>
+        <div class="tt-field">
+          <label for="pn-board">Post to this board</label>
+          <select id="pn-board"><option value="" selected disabled>Loading your boards...</option></select>
+        </div>
+        <div class="tt-field">
+          <span class="tt-label">Or create a new board</span>
+          <div class="pn-row">
+            <input type="text" id="pn-new-name" maxlength="50" placeholder="Board name">
+            <input type="text" id="pn-new-desc" maxlength="500" placeholder="Description (optional)">
+          </div>
+          <button type="button" class="btn" id="pn-new-btn" style="margin-top:10px">Create board</button>
+          <p class="tt-msg" id="pn-board-msg"></p>
+        </div>
+      </div>
+      <div class="tt-panel">
+        <h2>Your Pin</h2>
+        <div class="tt-field">
+          <label for="pn-file">Choose an image (JPEG or PNG, under 10 MB)</label>
+          <input type="file" id="pn-file" accept="image/jpeg,image/png">
+          <div class="tt-hint">Or paste an image address:</div>
+          <input type="url" id="pn-url" placeholder="https://..." style="margin-top:6px">
+          <img id="pn-preview" class="pn-preview" alt="">
+          <p class="tt-msg" id="pn-file-msg"></p>
+        </div>
+        <div class="tt-field"><label for="pn-title">Title</label><input type="text" id="pn-title" maxlength="100" placeholder="Up to 100 characters"></div>
+        <div class="tt-field">
+          <label for="pn-desc">Description</label>
+          <textarea id="pn-desc" maxlength="800" placeholder="Up to 800 characters"></textarea>
+          <div class="tt-hint" id="pn-desc-count">0 / 800</div>
+        </div>
+        <div class="tt-field"><label for="pn-link">Link</label><input type="url" id="pn-link" placeholder="https://... where the Pin leads"></div>
+        <div class="tt-field"><label for="pn-alt">Alt text</label><input type="text" id="pn-alt" maxlength="500" placeholder="Describe the image for people using screen readers"></div>
+        <button type="button" class="btn btn-primary" id="pn-post" disabled>Post Pin</button>
+        <button type="button" class="btn" id="pn-cancel">Cancel</button>
+        <p class="tt-msg" id="pn-status"></p>
+      </div>
+      <div class="tt-panel">
+        <h2>Recent Pins</h2>
+        <div id="pn-pins"></div>
+        <button type="button" class="btn" id="pn-more-pins" style="display:none;margin-top:12px">Load more</button>
+        <p class="tt-msg" id="pn-pins-msg"></p>
+      </div>
+    </div>
+  </section>"""
+    write("/pinterest/post/", page("/pinterest/post/", "Pins and boards — Basan Co Pin Publisher",
+                                   "Create boards and post Pins to Basan Co's own Pinterest accounts.", pn_post, pn_head)
+          .replace("<body>", '<body data-pn="post">', 1))
+
+    pn_analytics = """  <section class="tt-wrap" style="padding-top:36px">
+""" + pn_account.replace("{links}", '<a class="btn" href="/pinterest/post/">Pins and boards</a>') + """
+    <div class="tt-panel" id="pn-connect" style="display:none">
+      <p class="tt-hint" style="margin-bottom:12px">Analytics come from live Pinterest. Connect your account to see them.</p>
+      <button type="button" class="btn btn-primary" id="pn-connect-btn">Connect Pinterest</button>
+    </div>
+    <div id="pn-work" style="display:none">
+      <div class="tt-panel">
+        <div class="tt-head"><h2>Your account</h2>
+          <div class="tt-actions"><select id="pn-range" class="btn"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+          <button type="button" class="btn" id="pn-refresh">Refresh</button></div></div>
+        <div class="pn-sum" id="pn-sum" style="margin-top:14px"></div>
+        <div class="pn-days" id="pn-days"></div>
+        <p class="tt-msg" id="pn-sum-msg"></p>
+      </div>
+      <div class="tt-panel">
+        <h2>Top Pins</h2>
+        <div id="pn-top"></div>
+        <p class="tt-msg" id="pn-top-msg2"></p>
+      </div>
+      <div class="tt-panel">
+        <h2>Your Pins</h2>
+        <p class="tt-hint" style="margin-bottom:12px">Newest first. Press Show stats for a Pin's numbers in the range above.</p>
+        <div id="pn-apins"></div>
+        <button type="button" class="btn" id="pn-amore" style="display:none;margin-top:12px">Load more</button>
+        <p class="tt-msg" id="pn-apins-msg"></p>
+      </div>
+    </div>
+  </section>"""
+    write("/pinterest/analytics/", page("/pinterest/analytics/", "Pinterest analytics — Basan Co Pin Publisher",
+                                        "Analytics for Basan Co's own Pinterest accounts.", pn_analytics, pn_head)
+          .replace("<body>", '<body data-pn="analytics">', 1))
+
     style = """  <style>
     .contact-card { max-width: 680px; margin-top: 20px; }
     .form-group { margin-bottom: 18px; }
