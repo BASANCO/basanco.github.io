@@ -64,11 +64,11 @@
     location.href = "https://www.pinterest.com/oauth/?" + q.toString();
   }
 
-  function signOut(env) {
-    // Pinterest has no sign-out call for this kind of token: removing it from this tab ends its use here.
-    var s = sessions(); delete s[env]; saveSessions(s);
-    if (!session("live") && !session("sandbox")) { sessionStorage.removeItem(MODE_KEY); location.replace("/pinterest/"); return; }
-    location.reload();
+  function signOut() {
+    // Signs out of both Live and Test mode. Pinterest has no sign-out call for this kind of token:
+    // removing it from this tab ends its use here.
+    sessionStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(MODE_KEY); sessionStorage.removeItem(STATE_KEY);
+    location.replace("/pinterest/");
   }
 
   function setWho(env) {
@@ -131,7 +131,7 @@
     };
     var busy = false, imageData = null, imageType = "", pinsBookmark = null;
 
-    el.logout.addEventListener("click", function () { signOut(mode); });
+    el.logout.addEventListener("click", function () { signOut(); });
     el.modeLive.addEventListener("change", function () { if (el.modeLive.checked) switchMode("live"); });
     el.modeTest.addEventListener("change", function () { if (el.modeTest.checked) switchMode("sandbox"); });
     el.connectBtn.addEventListener("click", function () { startSignIn(mode); });
@@ -294,7 +294,7 @@
       days: $("pn-days"), top10: $("pn-top"), topMsg: $("pn-top-msg2"), pins: $("pn-apins"), more: $("pn-amore"),
       pinsMsg: $("pn-apins-msg"), logout: $("pn-logout"), connect: $("pn-connect"), connectBtn: $("pn-connect-btn"), work: $("pn-work") };
     setWho("live");
-    el.logout.addEventListener("click", function () { signOut("live"); });
+    el.logout.addEventListener("click", function () { signOut(); });
     el.connectBtn.addEventListener("click", function () { startSignIn("live"); });
     var has = !!session("live");
     show(el.connect, !has); show(el.work, has);
