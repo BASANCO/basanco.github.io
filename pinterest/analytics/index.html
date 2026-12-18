@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pinterest analytics — Basan Co Pin Publisher</title>
+  <meta name="description" content="Analytics for Basan Co's own Pinterest accounts.">
+  <link rel="canonical" href="https://basanco.github.io/pinterest/analytics/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="facebook-domain-verification" content="6kl0talxwyc3fd7uh89pgm9y7p3mi7" />
+  <meta property="og:site_name" content="Basan Co">
+  <meta property="og:title" content="Pinterest analytics — Basan Co Pin Publisher">
+  <meta property="og:description" content="Analytics for Basan Co's own Pinterest accounts.">
+  <meta property="og:url" content="https://basanco.github.io/pinterest/analytics/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://basanco.github.io/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/tiktok/tiktok.css?v=d64d859e6b">
+  <link rel="stylesheet" href="/pinterest/pinterest.css?v=e7b0cd1c08">
+  <script src="/pinterest/config.js?v=de28ba013e"></script>
+  <script src="/pinterest/app.js?v=b63decd873"></script>
+</head>
+<body data-pn="analytics">
+<header>
+  <div class="container nav">
+    <a href="/" class="brand"><img src="/assets/logo.svg" alt="" width="36" height="36" style="border:0;border-radius:9px"><span>Basan Co</span></a>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/data-deletion/">Data deletion</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="tt-wrap" style="padding-top:36px">
+    <div class="tt-panel tt-account">
+      <div class="tt-who"><img id="pn-avatar" alt="" src="/assets/logo.svg"><div><div class="name" id="pn-name">Loading your Pinterest account...</div><div class="handle" id="pn-handle"></div></div></div>
+      <div class="tt-actions"><a class="btn" href="/pinterest/post/">Pins and boards</a><button type="button" class="btn" id="pn-logout">Sign out</button></div>
+    </div>
+    <p class="tt-msg" id="pn-top-msg"></p>
+    <div class="tt-panel" id="pn-connect" style="display:none">
+      <p class="tt-hint" style="margin-bottom:12px">Analytics come from live Pinterest. Connect your account to see them.</p>
+      <button type="button" class="btn btn-primary" id="pn-connect-btn">Connect Pinterest</button>
+    </div>
+    <div id="pn-work" style="display:none">
+      <div class="tt-panel">
+        <div class="tt-head"><h2>Your account</h2>
+          <div class="tt-actions"><select id="pn-range" class="btn"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+          <button type="button" class="btn" id="pn-refresh">Refresh</button></div></div>
+        <div class="pn-sum" id="pn-sum" style="margin-top:14px"></div>
+        <div class="pn-days" id="pn-days"></div>
+        <p class="tt-msg" id="pn-sum-msg"></p>
+      </div>
+      <div class="tt-panel">
+        <h2>Top Pins</h2>
+        <div id="pn-top"></div>
+        <p class="tt-msg" id="pn-top-msg2"></p>
+      </div>
+      <div class="tt-panel">
+        <h2>Your Pins</h2>
+        <p class="tt-hint" style="margin-bottom:12px">Newest first. Press Show stats for a Pin's numbers in the range above.</p>
+        <div id="pn-apins"></div>
+        <button type="button" class="btn" id="pn-amore" style="display:none;margin-top:12px">Load more</button>
+        <p class="tt-msg" id="pn-apins-msg"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div>&copy; 2026 Basan Co. Independent media and publishing.</div>
+    <div class="footer-links">
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/terms/">Terms of Service</a>
+      <a href="/data-deletion/">Data Deletion</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
