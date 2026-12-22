@@ -109,7 +109,23 @@ def legal(badge, h1, sections):
     return "\n".join(parts)
 
 
+AUTHORS = [   # authors Basan Co publishes (owner 12-21); kept out of the Organization sameAs (an author is not the same entity)
+    ("Blair Atwood", "Author · Crime fiction", "Author of the crime thriller <em>Call Her Back</em>.",
+     [("Website", "https://blairatwood.com/"), ("Amazon", "https://www.amazon.com/author/blairatwood"),
+      ("YouTube", "https://www.youtube.com/@Blair_Atwood"), ("Instagram", "https://www.instagram.com/_blairatwood_/"),
+      ("TikTok", "https://www.tiktok.com/@_blairatwood_"), ("Threads", "https://www.threads.com/@_blairatwood_"),
+      ("Facebook", "https://www.facebook.com/atwoodblair"), ("X", "https://x.com/_blairatwood_")]),
+]
+
+
 def build():
+    card = lambda name, tag, desc, links: f"""      <article class="card brand-card">
+        <div class="tag">{tag}</div>
+        <h3>{name}</h3>
+        <p>{desc}</p>
+        <div class="links">{''.join(f'<a href="{u}" target="_blank" rel="noopener">{l} →</a>' for l, u in links)}</div>
+      </article>"""
+    authors = "\n".join(card(*a) for a in AUTHORS)
     cards = "\n".join(f"""      <article class="card brand-card">
         <div class="tag">{tag}</div>
         <h3>{name}</h3>
@@ -119,74 +135,80 @@ def build():
     home = f"""  <section class="hero">
     <span class="badge">Basan Co</span>
     <h1>Independent media and publishing</h1>
-    <p class="lead">Basan Co is a small, independent U.S. publisher. We make educational and relaxing video, podcasts and guides, and publish them on our own channels and websites.</p>
+    <p class="lead">Basan Co is a small, independent U.S. publisher. We publish educational and relaxing video, podcasts, guides and books on YouTube, podcast apps, social media and the web.</p>
     <div class="btn-row"><a class="btn btn-primary" href="/contact/">Contact us</a><a class="btn" href="/privacy/">Privacy Policy</a></div>
   </section>
   <section>
-    <h2 style="margin-bottom:18px">Our brands</h2>
+    <h2 style="margin-bottom:18px">Channels and websites we publish</h2>
     <div class="grid">
 {cards}
     </div>
+  </section>
+  <section style="margin-top:36px">
+    <h2 style="margin-bottom:18px">Authors we publish</h2>
+    <div class="grid">
+{authors}
+    </div>
   </section>"""
     org = ('  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Basan Co",'
-           f'"url":"{BASE}/","logo":"{BASE}/assets/logo-512.png",'
-           '"sameAs":' + json.dumps([u for _, _, _, ls in BRANDS for _, u in ls]) + '}</script>\n')
+           f'"url":"{BASE}/","logo":"{BASE}/assets/logo-512.png"'
+           '}</script>\n')   # no sameAs: the channels are published by Basan Co, not presented as owned by it (owner 12-21)
     write("/", page("/", "Basan Co — Independent media and publishing",
                     f"Basan Co publishes {BRAND_NAMES}.", home, org))
 
     privacy = legal("Legal", "Privacy Policy", [
         ("1. Who we are", [f"Basan Co (&ldquo;we,&rdquo; &ldquo;our,&rdquo; &ldquo;us&rdquo;) is an independent publisher based in the United States. "
-                           f"This policy covers Basan Co and all of its brands, including {BRAND_NAMES}, their websites, and the apps we use to publish them."]),
+                           f"This policy covers Basan Co and the channels and websites it publishes, including {BRAND_NAMES}, and the apps we use to publish them."]),
         ("2. Information we collect", [
-            "Our websites do not require accounts or logins. We do not ask for payment details.",
+            "The websites we publish do not require accounts or logins. We do not ask for payment details.",
             'The one exception is our TikTok posting tool at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a>, which uses TikTok&rsquo;s own sign-in. Section 4 explains what it receives and keeps.',
             "If you send us a message through a contact form, we receive the name, email address and message you enter. We use them only to reply to you, and we never sell or share them.",
-            "Our websites are hosted on GitHub Pages, which may process standard technical request logs (such as IP address, browser type and time of visit). Some brand websites use Google Analytics for anonymous visit statistics; Google may use cookies for this, and you can opt out with the Google Analytics Opt-out Browser Add-on.",
+            "The websites we publish are hosted on GitHub Pages, which may process standard technical request logs (such as IP address, browser type and time of visit). Some of the websites we publish use Google Analytics for anonymous visit statistics; Google may use cookies for this, and you can opt out with the Google Analytics Opt-out Browser Add-on.",
             "Embedded videos are loaded from YouTube (privacy-enhanced mode where available). YouTube's own privacy policy applies when you play them."]),
-        ("3. Affiliate links", ["Some brand websites (such as Smart Shelf Picks) contain affiliate links. If you buy through one, we may earn a small commission at no extra cost to you. "
+        ("3. Affiliate links", ["Some of the websites we publish (such as Smart Shelf Picks) contain affiliate links. If you buy through one, we may earn a small commission at no extra cost to you. "
                                 "When you click, the retailer or affiliate network may set its own cookies to track the referral; their privacy policies apply on their sites."]),
         ("4. Platforms and APIs", [
-            "We use official platform APIs (including the YouTube Data API, YouTube Analytics API, Meta Graph API for Facebook, Instagram and Threads, TikTok Content Posting API and Pinterest API) only to publish and manage our own channels and accounts, and to read summary statistics about our own posts.",
+            "We use official platform APIs (including the YouTube Data API, YouTube Analytics API, Meta Graph API for Facebook, Instagram and Threads, TikTok Content Posting API and Pinterest API) only to publish to and manage the channels and accounts we publish on, and to read summary statistics about the posts we publish.",
             "Our apps are used only by us. They do not offer login to the public and do not collect, store or process personal data of other users. We do not sell, rent or harvest anyone's personal information.",
             "The one exception is our TikTok app, which any TikTok creator can also use to post their own videos, as described below.",
-            "<strong>Pinterest.</strong> Our Pinterest app, &ldquo;Basan Co Pin Publisher&rdquo;, connects only to Pinterest business accounts that we own (such as Smart Shelf Picks), and each account connects through Pinterest's own sign-in and consent screen (OAuth). With that permission it creates Pins on our own boards, each one chosen and scheduled by us, reads our own boards to pick where a Pin goes, and reads analytics for our own Pins and account. It does not read, follow, save, comment on or message other Pinners, and it does not collect or store any other Pinner's data.",
-            "The Pinterest access tokens for our own accounts are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app. Pin analytics for our own accounts are used only to decide what to post next.",
-            '<strong>TikTok.</strong> Our TikTok app, &ldquo;Media Publisher&rdquo;, posts to our own TikTok accounts (such as Smart Shelf Picks, ShadowMindex and FixWisely), and any TikTok creator can also use it at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a> to post their own videos. Every account connects through TikTok&rsquo;s own sign-in and consent screen (Login Kit). With that permission it uses the TikTok Content Posting API to upload videos the account holder chooses, either as drafts to finish in the TikTok app or as posts with the caption and settings they pick, and it reads basic profile information (and, for our own accounts, video statistics). On the public tool, nothing goes to TikTok until the person presses Post or Send to TikTok drafts.',
+            "<strong>Pinterest.</strong> Our Pinterest app, &ldquo;Basan Co Pin Publisher&rdquo;, connects only to Pinterest business accounts that we manage (such as Smart Shelf Picks), and each account connects through Pinterest's own sign-in and consent screen (OAuth). With that permission it creates Pins on the boards we manage, each one chosen and scheduled by us, reads the boards we manage to pick where a Pin goes, and reads analytics for the Pins we publish and the accounts we manage. It does not read, follow, save, comment on or message other Pinners, and it does not collect or store any other Pinner's data.",
+            "The Pinterest access tokens for the accounts we manage are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app. Pin analytics for the accounts we manage are used only to decide what to post next.",
+            '<strong>TikTok.</strong> Our TikTok app, &ldquo;Media Publisher&rdquo;, posts to the TikTok accounts we manage (such as Smart Shelf Picks, ShadowMindex and FixWisely), and any TikTok creator can also use it at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a> to post their own videos. Every account connects through TikTok&rsquo;s own sign-in and consent screen (Login Kit). With that permission it uses the TikTok Content Posting API to upload videos the account holder chooses, either as drafts to finish in the TikTok app or as posts with the caption and settings they pick, and it reads basic profile information (and, for the accounts we manage, video statistics). On the public tool, nothing goes to TikTok until the person presses Post or Send to TikTok drafts.',
             "When another creator uses the tool, we receive from TikTok their display name, username, profile picture and the posting options TikTok allows for their account (such as who can see a post, and whether comments, Duet and Stitch are on), only to show them on the post screen. The video and caption they choose pass through a small Basan Co helper, running on Google Apps Script, straight to TikTok. We don&rsquo;t keep a copy of their video, caption or profile details, and we don&rsquo;t sell or share them.",
             "When a creator opens the My videos page, the tool also reads from TikTok, with their permission, their follower, following, like and video totals and a list of their public videos with each video&rsquo;s title, description, cover image, post date and view, like, comment and share counts, only to show them on that page. We don&rsquo;t keep these either.",
             "Another creator&rsquo;s TikTok access token is kept only in their own browser tab, never on our systems. It is removed when they sign out or close the tab, signing out also cancels it with TikTok, and it expires on its own within two hours. They can also remove Media Publisher from the connected apps in their TikTok settings at any time. To stop misuse, the posting tool limits each TikTok account to 10 posts a day. For that it keeps a scrambled (one-way hashed) form of the account&rsquo;s TikTok ID with that day&rsquo;s post count, which can&rsquo;t be turned back into the ID and is deleted the next day.",
-            "The TikTok access tokens for our own accounts are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app.",
+            "The TikTok access tokens for the accounts we manage are stored privately on systems only we control, are never shared or sold, and are deleted when we disconnect the app.",
             'Our use of YouTube API Services is subject to the <a href="https://www.youtube.com/t/terms" style="text-decoration:underline">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" style="text-decoration:underline">Google Privacy Policy</a>.']),
         ("5. Data retention and deletion", ['See our <a href="/data-deletion/" style="text-decoration:underline">User Data Deletion &amp; Retention</a> page.']),
-        ("6. Children", ["Our websites are not directed at children under 13, and we do not knowingly collect information from them."]),
+        ("6. Children", ["The websites we publish are not directed at children under 13, and we do not knowingly collect information from them."]),
         ("7. Changes", ["If we change this policy, we will update the date at the top of this page."]),
-        ("8. Contact", ['Use our <a href="/contact/" style="text-decoration:underline">contact form</a>, or message any of our brands on their official social accounts.']),
+        ("8. Contact", ['Use our <a href="/contact/" style="text-decoration:underline">contact form</a>, or message any channel we publish on its official social accounts.']),
     ])
-    write("/privacy/", page("/privacy/", "Privacy Policy — Basan Co", "Privacy policy for Basan Co and its brands.", privacy))
+    write("/privacy/", page("/privacy/", "Privacy Policy — Basan Co", "Privacy policy for Basan Co and the channels and websites it publishes.", privacy))
 
     terms = legal("Legal", "Terms of Service", [
         ("1. Acceptance", [f"By using a Basan Co website, podcast feed or channel ({BRAND_NAMES}), you agree to these terms."]),
-        ("2. Educational and informational purpose", ["Our videos, podcasts, articles and guides are for education, information and relaxation only. They are not medical, psychological, legal, financial or professional advice."]),
+        ("2. Educational and informational purpose", ["The videos, podcasts, articles and guides we publish are for education, information and relaxation only. They are not medical, psychological, legal, financial or professional advice."]),
         ("3. Product information and affiliate links", ["Product picks, prices and deals are shared in good faith but change often; the retailer's page always shows the current price and terms. Some links are affiliate links (see our Privacy Policy). Purchases are made with the retailer, not with Basan Co."]),
-        ("4. Intellectual property", ["Original scripts, narration, artwork and branding are owned by Basan Co. Quotations and images from public-domain or licensed sources are credited where used. "
+        ("4. Intellectual property", ["Rights in the original scripts, narration and artwork that Basan Co publishes are reserved. Quotations and images from public-domain or licensed sources are credited where used. "
                                       "Personal, non-commercial sharing with a link to the original is welcome; re-uploading or commercial redistribution without permission is not allowed."]),
-        ("5. Third-party services", ["Our content is published on and linked to third-party platforms (such as YouTube, Spotify, Facebook, Instagram, TikTok and Pinterest). Their own terms apply when you use them."]),
-        ("6. Limitation of liability", ["Our websites, feeds and content are provided &ldquo;as is&rdquo;, without warranties of any kind. Basan Co is not liable for damages arising from their use or from linked third-party services."]),
+        ("5. Third-party services", ["The content we publish appears on and links to third-party platforms (such as YouTube, Spotify, Facebook, Instagram, TikTok and Pinterest). Their own terms apply when you use them."]),
+        ("6. Limitation of liability", ["The websites, feeds and content we publish are provided &ldquo;as is&rdquo;, without warranties of any kind. Basan Co is not liable for damages arising from their use or from linked third-party services."]),
         ("7. Changes and contact", ['We may update these terms and will change the date above when we do. Questions: use our <a href="/contact/" style="text-decoration:underline">contact form</a>.']),
         ("8. Our TikTok posting tool", ['If you use our TikTok posting tool at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a>, you choose every video, caption and setting, and you are responsible for what you post. Your posts must follow TikTok&rsquo;s own terms and Community Guidelines, and TikTok&rsquo;s Music Usage Confirmation and Branded Content Policy apply where the tool shows them. The tool is free, is provided as is, and may sometimes be unavailable.']),
     ])
-    write("/terms/", page("/terms/", "Terms of Service — Basan Co", "Terms of service for Basan Co and its brands.", terms))
+    write("/terms/", page("/terms/", "Terms of Service — Basan Co", "Terms of service for Basan Co and the channels and websites it publishes.", terms))
 
     dd = legal("Legal", "User Data Deletion &amp; Retention", [
-        ("1. Who this covers", [f"This page covers Basan Co and all of its brands ({BRAND_NAMES}) and every app we use to publish them, including our Meta apps &ldquo;Media Publisher&rdquo; and &ldquo;Smart Shelf Publisher&rdquo; and our TikTok and Google (YouTube) API projects."]),
+        ("1. Who this covers", [f"This page covers Basan Co, the channels and websites it publishes ({BRAND_NAMES}), and every app we use to publish them, including our Meta apps &ldquo;Media Publisher&rdquo; and &ldquo;Smart Shelf Publisher&rdquo; and our TikTok and Google (YouTube) API projects."]),
         ("2. What our apps do and what they store", [
-            "Our apps are used only by us, to publish our own videos and posts to our own accounts on YouTube, Facebook, Instagram, Threads, TikTok and Pinterest. They do not offer login to the public and do not collect, store or process the personal data of other users.",
+            "Our apps are used only by us, to publish videos and posts to the accounts we manage on YouTube, Facebook, Instagram, Threads, TikTok and Pinterest. They do not offer login to the public and do not collect, store or process the personal data of other users.",
             'The one exception is our TikTok app, which any TikTok creator can also use at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a> to post their own videos. For those creators we keep nothing: their access token stays in their own browser tab, is removed when they sign out or close the tab and expires within two hours, and their videos, captions and profile details pass straight to TikTok without a copy being kept.',
-            "The only data our apps keep is about our own accounts: access tokens for our own accounts, and summary statistics for our own posts (such as views and follower counts)."]),
+            "The only data our apps keep is about the accounts we manage: access tokens for those accounts, and summary statistics for the posts we publish (such as views and follower counts)."]),
         ("3. Data retention", [
-            "Access tokens for our own accounts are kept only while we use them and are deleted when an app is disconnected. Summary statistics for our own posts are kept as long as they are needed to run our channels.",
+            "Access tokens for the accounts we manage are kept only while we use them and are deleted when an app is disconnected. Summary statistics for the posts we publish are kept as long as they are needed for publishing.",
             "Contact form messages are kept only as long as needed to reply. We do not keep personal data about viewers, followers or other users."]),
-        ("4. How to request deletion", ['If you believe we hold any data about you and want it deleted, send us a message through our <a href="/contact/" style="text-decoration:underline">contact form</a> with the subject &ldquo;Data deletion request&rdquo;, or message any of our brands on their official social accounts. We will delete any data related to you within 30 days and confirm by reply.']),
+        ("4. How to request deletion", ['If you believe we hold any data about you and want it deleted, send us a message through our <a href="/contact/" style="text-decoration:underline">contact form</a> with the subject &ldquo;Data deletion request&rdquo;, or message any channel we publish on its official social accounts. We will delete any data related to you within 30 days and confirm by reply.']),
         ("5. Removing an app from your account", ["You can remove an app yourself at any time: on Facebook go to Settings &amp; privacy &rarr; Settings &rarr; Apps and websites, find the app and choose Remove. On Google, go to your Google Account &rarr; Security &rarr; Third-party apps with account access. On Pinterest and TikTok, remove the app from the list of connected apps in your account settings, which ends its access right away."]),
     ])
     write("/data-deletion/", page("/data-deletion/", "User Data Deletion & Retention — Basan Co",
@@ -460,7 +482,7 @@ def build():
     contact = f"""  <section>
     <span class="badge">Get in touch</span>
     <h1>Contact Basan Co</h1>
-    <p class="lead">Questions about any of our brands, partnerships, or a data request? Send a message and we will reply by email.</p>
+    <p class="lead">Questions about anything we publish, partnerships, or a data request? Send a message and we will reply by email.</p>
     <div class="card contact-card">
       <form id="contact-form" method="POST">
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
@@ -499,8 +521,8 @@ form.addEventListener('submit', async function (e) {{
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"  <url><loc>{BASE}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
-    (OUT / "README.md").write_text("# Basan Co\n\nUmbrella site for Basan Co (sole proprietor trade name) and its brands: "
-                                   f"{BRAND_NAMES}.\n\nLegal pages here cover every brand and app. Edit `build.py`, run `python3 build.py`, commit.\n")
+    (OUT / "README.md").write_text("# Basan Co\n\nSite of Basan Co (sole proprietor trade name), the publisher of: "
+                                   f"{BRAND_NAMES}.\n\nLegal pages here cover everything Basan Co publishes and every app. Edit `build.py`, run `python3 build.py`, commit.\n")
 
 
 if __name__ == "__main__":
