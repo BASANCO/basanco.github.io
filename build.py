@@ -31,7 +31,7 @@ BRANDS = [
       ("Instagram", "https://www.instagram.com/smartshelfpicks/"), ("TikTok", "https://www.tiktok.com/@smartshelfpicks"),
       ("Facebook", "https://www.facebook.com/smartshelfpicks")]),
 ]
-BRAND_NAMES = "ShadowMindex, QuietEscapeCanopy, FixWisely and Smart Shelf Picks"
+BRAND_NAMES = "ShadowMindex, QuietEscapeCanopy, FixWisely, Smart Shelf Picks and the author Blair Atwood"   # Blair added owner 12-21
 
 NAV = [("/", "Home"), ("/contact/", "Contact"), ("/privacy/", "Privacy"),
        ("/terms/", "Terms"), ("/data-deletion/", "Data deletion")]
