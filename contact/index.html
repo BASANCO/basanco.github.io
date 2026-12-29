@@ -30,7 +30,9 @@
     .form-note { margin-top: 14px; font-size: 0.9rem; }
     .status-ok { display: none; color: #4ade80; font-weight: 600; }
     .status-err { display: none; color: #f87171; font-weight: 600; }
+    .human-check { margin: 4px 0 18px; min-height: 78px; }
   </style>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
 <header>
@@ -58,29 +60,34 @@
         <div class="form-group"><label for="m">Your email address</label><input type="email" id="m" name="email" placeholder="you@example.com" required></div>
         <div class="form-group"><label for="s">Subject</label><input type="text" id="s" name="subject" placeholder="Partnership, question, data deletion request..." required></div>
         <div class="form-group"><label for="t">Message</label><textarea id="t" name="message" required></textarea></div>
+        <div class="g-recaptcha human-check" data-sitekey="6LcRRVQuAAAAAOsgskd_RKYKTeC74JxyaCFqbATd" data-theme="dark"></div>
+        <noscript><p class="form-note">The form needs JavaScript on to check that you&rsquo;re a person.</p></noscript>
         <div class="btn-row"><button type="submit" id="submit-btn" class="btn btn-primary">Send message</button></div>
         <p id="status-ok" class="form-note status-ok">Thank you! Your message has been sent.</p>
+        <p id="status-human" class="form-note status-err" role="alert">Please tick &ldquo;I&rsquo;m not a robot&rdquo; first. If it shows pictures, pick the ones it asks for, or press the headphones button to hear an audio puzzle.</p>
         <p id="status-err" class="form-note status-err">Could not send right now. Please try again in a moment.</p>
       </form>
     </div>
   </section>
 <script>
-const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbylb2V9t6MbP1GTLpbybeaXZgRMhY4y_IeiEPRrFz2dgXzgUP88FSII16YwrRo1k4ZbIQ/exec";
+const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbyrjE48Kt0b9zvqdcGeIiwvZceHgXRwYLsOH5PaI1k8AOIRHCizELi876wOp12T5Z-b/exec";
 const form = document.getElementById('contact-form'), btn = document.getElementById('submit-btn');
 const okEl = document.getElementById('status-ok'), errEl = document.getElementById('status-err');
+const humanEl = document.getElementById('status-human');
 form.addEventListener('submit', async function (e) {
   e.preventDefault();
+  humanEl.style.display = 'none';
+  if (!window.grecaptcha || !grecaptcha.getResponse()) { humanEl.style.display = 'block'; return; }
   btn.disabled = true; btn.textContent = 'Sending...'; okEl.style.display = 'none'; errEl.style.display = 'none';
   try {
     const params = new URLSearchParams(new FormData(form));
-    params.set('subject', '[Basan Co] ' + params.get('subject'));
     const res = await fetch(ENDPOINT_URL, { method: 'POST', body: params });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const result = await res.json();
     if (!result.ok) throw new Error(result.error || 'failed');
     form.reset(); okEl.style.display = 'block';
-  } catch (err) { errEl.style.display = 'block'; }
-  finally { btn.disabled = false; btn.textContent = 'Send message'; }
+  } catch (err) { (String(err.message) === 'human_check' ? humanEl : errEl).style.display = 'block'; }
+  finally { btn.disabled = false; btn.textContent = 'Send message'; if (window.grecaptcha) grecaptcha.reset(); }
 });
 </script>
 </main>
