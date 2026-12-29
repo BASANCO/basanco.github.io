@@ -22,8 +22,16 @@
   <style>
     .pkg-card .pkg-price { font-size: 1.6rem; font-weight: 700; margin: 4px 0 8px; }
     .pkg-card .pkg-time { font-size: 0.9rem; opacity: 0.8; }
+    .pkg-more { margin: 12px 0 16px; }
+    .pkg-more summary, .faq-item summary { cursor: pointer; font-weight: 600; }
+    .pkg-more summary { text-decoration: underline; text-underline-offset: 3px; }
+    .pkg-list { margin: 10px 0 0 20px; line-height: 1.6; font-size: 0.95rem; }
+    .pkg-card .btn-row { margin-top: 8px; }
     .pkg-note { margin-top: 14px; font-size: 0.9rem; opacity: 0.85; }
     .svc-list { margin: 8px 0 8px 20px; line-height: 1.7; }
+    .faq-item { padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .faq-item:last-child { border-bottom: 0; }
+    .faq-item p { margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -45,7 +53,7 @@
   <section>
     <span class="badge">Services</span>
     <h1>Book formatting and publishing</h1>
-    <p class="lead">Finished your manuscript? We turn it into a professional ebook, paperback or hardcover and get it live on the stores. We publish our own books the same way, so we know what the stores accept.</p>
+    <p class="lead">Finished your manuscript? We turn it into a professional ebook, paperback or hardcover and get it live on the stores. We publish our own books the same way, so we know where uploads get rejected and how to avoid it.</p>
   </section>
   <section>
     <h2 style="margin-bottom:18px">Packages</h2>
@@ -56,6 +64,17 @@
         <p class="pkg-price">US$30</p>
         <p>Your ebook formatted and live on Amazon Kindle, with keywords and categories.</p>
         <p class="pkg-time">Delivery: 3 days</p>
+        <details class="pkg-more">
+          <summary>See what&rsquo;s included</summary>
+          <ul class="pkg-list">
+            <li>Clean, reflowable ebook (EPUB/KPF) with a clickable table of contents</li>
+            <li>Amazon KDP Kindle ebook setup</li>
+            <li>7 researched keywords and 3 categories</li>
+            <li>A polished book description</li>
+            <li>Step-by-step help with the upload, so we never need your password</li>
+            <li>ISBN options available as extras (ebooks don&rsquo;t need one)</li>
+          </ul>
+        </details>
         <div class="btn-row"><a class="btn btn-primary" href="https://www.fiverr.com/basantaaryal/format-and-publish-your-book-on-amazon-kdp-as-ebook-paperback-and-hardcover" target="_blank" rel="noopener">Order on Fiverr</a><a class="btn" href="/contact/">Contact me</a></div>
       </article>
       <article class="card pkg-card">
@@ -64,6 +83,16 @@
         <p class="pkg-price">US$65</p>
         <p>Your ebook and a print-ready paperback, set up on Amazon KDP with your cover sized to fit.</p>
         <p class="pkg-time">Delivery: 5 days</p>
+        <details class="pkg-more">
+          <summary>See what&rsquo;s included</summary>
+          <ul class="pkg-list">
+            <li>Everything in Basic</li>
+            <li>Print-ready paperback interior: trim size, margins, page numbers, running headers, chapter openers and drop caps</li>
+            <li>Your cover sized to KDP&rsquo;s exact spine and bleed</li>
+            <li>Amazon KDP paperback setup</li>
+            <li>ISBN options available as extras</li>
+          </ul>
+        </details>
         <div class="btn-row"><a class="btn btn-primary" href="https://www.fiverr.com/basantaaryal/format-and-publish-your-book-on-amazon-kdp-as-ebook-paperback-and-hardcover" target="_blank" rel="noopener">Order on Fiverr</a><a class="btn" href="/contact/">Contact me</a></div>
       </article>
       <article class="card pkg-card">
@@ -72,45 +101,92 @@
         <p class="pkg-price">US$175</p>
         <p>All three Amazon KDP formats (ebook, paperback, hardcover), plus IngramSpark, Apple Books, Google Play and Kobo.</p>
         <p class="pkg-time">Delivery: 10 days</p>
+        <details class="pkg-more">
+          <summary>See what&rsquo;s included</summary>
+          <ul class="pkg-list">
+            <li>Everything in Standard</li>
+            <li>Print-ready hardcover interior, with your cover sized for the hardcover</li>
+            <li>All three formats set up on Amazon KDP: ebook, paperback and hardcover</li>
+            <li>Setup on IngramSpark, Apple Books, Google Play and Kobo</li>
+            <li>Guidance through each store&rsquo;s signup</li>
+            <li>The 10 days start once your store accounts are approved</li>
+            <li>ISBN options available as extras</li>
+          </ul>
+        </details>
         <div class="btn-row"><a class="btn btn-primary" href="https://www.fiverr.com/basantaaryal/format-and-publish-your-book-on-amazon-kdp-as-ebook-paperback-and-hardcover" target="_blank" rel="noopener">Order on Fiverr</a><a class="btn" href="/contact/">Contact me</a></div>
       </article>
     </div>
     <p class="pkg-note">Prices are Fiverr prices, before Fiverr&rsquo;s service fee; Fiverr shows the final total at checkout. Questions first? <a href="/contact/" style="text-decoration:underline">Send us a message</a>.</p>
   </section>
   <section style="margin-top:36px">
-    <h2 style="margin-bottom:12px">What&rsquo;s included</h2>
+    <h2 style="margin-bottom:12px">Extras</h2>
     <div class="card">
       <ul class="svc-list">
-        <li>Clean ebook formatting with a clickable table of contents</li>
-        <li>Print-ready paperback and hardcover interiors: trim size, margins, page numbers, running headers and chapter openers</li>
-        <li>Your cover sized to the exact spine and bleed the store needs</li>
-        <li>Researched keywords, categories and a polished book description</li>
-        <li>Amazon KDP setup in every package; IngramSpark, Apple Books, Google Play and Kobo in Premium</li>
+        <li><strong>ISBN by Basan Co: US$55</strong> per print format, adds 2 days. Your print book published under the Basan Co imprint, with an ISBN for each print format. A signed agreement is required.</li>
+        <li><strong>Your own ISBN setup: US$25</strong>, adds 2 days. We set up your own Bowker ISBN and match your imprint on KDP and the other stores.</li>
       </ul>
+      <p>Prefer KDP&rsquo;s free ISBN? That costs nothing extra.</p>
     </div>
   </section>
   <section style="margin-top:36px">
-    <h2 style="margin-bottom:12px">ISBN options</h2>
+    <h2 style="margin-bottom:12px">Why work with us</h2>
     <div class="card">
-      <p>Ebooks don&rsquo;t need an ISBN. Each print format needs one, and you can choose how:</p>
       <ul class="svc-list">
-        <li>Use the free ISBN that Amazon KDP offers.</li>
-        <li>Use your own ISBN from Bowker, and we set it up for you.</li>
-        <li>Publish under the Basan Co imprint with an ISBN included. Basan Co is listed as the publisher, and we sign a short agreement first. You keep your copyright and every royalty, and the book stays in your own store account.</li>
+        <li>We publish our own books, so we know where uploads get rejected and how to avoid it.</li>
+        <li>You keep every right and every royalty.</li>
+        <li>Clear updates at each step.</li>
+        <li>No promises of rankings or sales. We make sure your book is ready to compete.</li>
       </ul>
-      <p>ISBN options are added as extras when you order.</p>
+      <p>Genres we work with: Horror and thriller, Literary fiction, Memoir and biography, Mystery, Romance, Science fiction, Fantasy, Self-help and wellness, True crime, Poetry.</p>
     </div>
   </section>
   <section style="margin-top:36px">
-    <h2 style="margin-bottom:12px">Good to know</h2>
+    <h2 style="margin-bottom:12px">What we need from you</h2>
     <div class="card">
       <ul class="svc-list">
-        <li>You keep every right and every royalty. We&rsquo;re paid once, through Fiverr.</li>
-        <li>No one can honestly promise rankings or sales. We make sure your book is formatted correctly, accepted by the stores and set up to compete.</li>
-        <li>We never need your store passwords. We prepare every file and walk you through each upload.</li>
-        <li>Other stores need an account in your own name, with your own tax and bank details. Premium&rsquo;s delivery time starts once those accounts are approved.</li>
-        <li>If your book has many images, tables or a special layout, <a href="/contact/" style="text-decoration:underline">send us a message</a> before ordering.</li>
+        <li>Your manuscript (Word or Google Doc preferred) and your cover, if you have one.</li>
+        <li>Your book title, subtitle and author name exactly as they should appear, and the formats you want.</li>
+        <li>Your ISBN choice for print, and your trim size (for example 6 x 9 in), or we can pick it.</li>
+        <li>Your genre, a short summary, and anything special about the layout: images, tables, footnotes, a dedication or an author bio.</li>
       </ul>
+      <p>If your book has many images, tables or a special layout, <a href="/contact/" style="text-decoration:underline">send us a message</a> before ordering.</p>
+    </div>
+  </section>
+  <section style="margin-top:36px">
+    <h2 style="margin-bottom:12px">Questions</h2>
+    <div class="card faq">
+      <details class="faq-item">
+        <summary>Do I keep the rights and royalties to my book?</summary>
+        <p>Yes. You keep your copyright and every royalty. You pay once for the package.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do I need an ISBN?</summary>
+        <p>Not for ebooks. Print books need one per format: use KDP&rsquo;s free one, buy your own from Bowker (we can set it up), or publish under the Basan Co imprint with an ISBN included.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What does &ldquo;Published by Basan Co&rdquo; mean?</summary>
+        <p>Basan Co is listed as the publisher and supplies the ISBN for each print format, used on every store. We sign a short agreement first. You keep your copyright and royalties, and the book stays in your own KDP account.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can I move a Basan Co ISBN to another publisher later?</summary>
+        <p>No. That ISBN belongs to the Basan Co edition. A new edition with another publisher needs its own ISBN.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What file should I send?</summary>
+        <p>A Word file (.docx) or Google Doc works best. Send your front cover as a high-resolution JPG or PDF. If you need a cover designed from scratch, message us first.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Will my book become a bestseller?</summary>
+        <p>No one can honestly promise that. We make sure your book is formatted correctly, accepted by the stores and set up with strong keywords and categories.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Do you need my KDP password?</summary>
+        <p>No. We prepare every file and walk you through the upload step by step. Never send us a password.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How long do IngramSpark, Apple Books, Google Play and Kobo take?</summary>
+        <p>Each store needs an account in your name with your own tax and bank details, which only you can enter. Approval times vary by store. Premium&rsquo;s 10 days start once your accounts are approved, and we guide you through each signup.</p>
+      </details>
     </div>
   </section>
 </main>
