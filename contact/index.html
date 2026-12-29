@@ -75,6 +75,11 @@ const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbyrjE48Kt0b9zvqdcG
 const form = document.getElementById('contact-form'), btn = document.getElementById('submit-btn');
 const okEl = document.getElementById('status-ok'), errEl = document.getElementById('status-err');
 const humanEl = document.getElementById('status-human');
+// Owner 12-29: a package's "Contact me" button opens /contact/?package=<tier>; fill the subject, still editable.
+const PACKAGE_SUBJECTS = {"basic": "Question about Basic (Ebook ready)", "standard": "Question about Standard (Ebook + paperback)", "premium": "Question about Premium (Full launch)"};
+const pkgKey = new URLSearchParams(location.search).get('package');
+const subjEl = document.getElementById('s');
+if (pkgKey && Object.prototype.hasOwnProperty.call(PACKAGE_SUBJECTS, pkgKey) && !subjEl.value) { subjEl.value = PACKAGE_SUBJECTS[pkgKey]; }
 form.addEventListener('submit', async function (e) {
   e.preventDefault();
   humanEl.style.display = 'none';
