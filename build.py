@@ -8,7 +8,10 @@ from pathlib import Path
 BASE = "https://basanco.github.io"
 UPDATED = "December 12, 2026"
 OUT = Path(__file__).parent
-CONTACT_ENDPOINT = "https://script.google.com/macros/s/AKfycbylb2V9t6MbP1GTLpbybeaXZgRMhY4y_IeiEPRrFz2dgXzgUP88FSII16YwrRo1k4ZbIQ/exec"
+CONTACT_ENDPOINT = "https://script.google.com/macros/s/AKfycbyrjE48Kt0b9zvqdcGeIiwvZceHgXRwYLsOH5PaI1k8AOIRHCizELi876wOp12T5Z-b/exec"   # "Basan Co contact helper" Apps Script (checks reCAPTCHA)
+# Google reCAPTCHA v2 ("I'm not a robot" box) on the contact form. Public site key of the "Basan Co contact" key
+# (domains basanco.github.io and basanco.org). The secret key lives only in the contact helper's Script Properties.
+RECAPTCHA_SITE_KEY = "6LcRRVQuAAAAAOsgskd_RKYKTeC74JxyaCFqbATd"
 
 BRANDS = [
     ("ShadowMindex", "YouTube · Podcast · Social",
@@ -163,6 +166,7 @@ def build():
             "The websites we publish do not require accounts or logins. We do not ask for payment details.",
             'The one exception is our TikTok posting tool at <a href="/tiktok/" style="text-decoration:underline">basanco.github.io/tiktok</a>, which uses TikTok&rsquo;s own sign-in. Section 4 explains what it receives and keeps.',
             "If you send us a message through a contact form, we receive the name, email address and message you enter. We use them only to reply to you, and we never sell or share them.",
+            'To stop spam, our contact form uses Google reCAPTCHA, which checks that a person, not a bot, is sending the message. It runs only on the contact page. Google collects details such as your IP address and how you use the page to do this, under the <a href="https://policies.google.com/privacy" style="text-decoration:underline">Google Privacy Policy</a> and <a href="https://policies.google.com/terms" style="text-decoration:underline">Terms of Service</a>.',
             "The websites we publish are hosted on GitHub Pages, which may process standard technical request logs (such as IP address, browser type and time of visit). Some of the websites we publish use Google Analytics for anonymous visit statistics; Google may use cookies for this, and you can opt out with the Google Analytics Opt-out Browser Add-on.",
             "Embedded videos are loaded from YouTube (privacy-enhanced mode where available). YouTube's own privacy policy applies when you play them."]),
         ("3. Affiliate links", ["Some of the websites we publish (such as Smart Shelf Picks) contain affiliate links. If you buy through one, we may earn a small commission at no extra cost to you. "
@@ -477,7 +481,9 @@ def build():
     .form-note { margin-top: 14px; font-size: 0.9rem; }
     .status-ok { display: none; color: #4ade80; font-weight: 600; }
     .status-err { display: none; color: #f87171; font-weight: 600; }
+    .human-check { margin: 4px 0 18px; min-height: 78px; }
   </style>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 """
     contact = f"""  <section>
     <span class="badge">Get in touch</span>
@@ -490,8 +496,11 @@ def build():
         <div class="form-group"><label for="m">Your email address</label><input type="email" id="m" name="email" placeholder="you@example.com" required></div>
         <div class="form-group"><label for="s">Subject</label><input type="text" id="s" name="subject" placeholder="Partnership, question, data deletion request..." required></div>
         <div class="form-group"><label for="t">Message</label><textarea id="t" name="message" required></textarea></div>
+        <div class="g-recaptcha human-check" data-sitekey="{RECAPTCHA_SITE_KEY}" data-theme="dark"></div>
+        <noscript><p class="form-note">The form needs JavaScript on to check that you&rsquo;re a person.</p></noscript>
         <div class="btn-row"><button type="submit" id="submit-btn" class="btn btn-primary">Send message</button></div>
         <p id="status-ok" class="form-note status-ok">Thank you! Your message has been sent.</p>
+        <p id="status-human" class="form-note status-err" role="alert">Please tick &ldquo;I&rsquo;m not a robot&rdquo; first. If it shows pictures, pick the ones it asks for, or press the headphones button to hear an audio puzzle.</p>
         <p id="status-err" class="form-note status-err">Could not send right now. Please try again in a moment.</p>
       </form>
     </div>
@@ -500,19 +509,21 @@ def build():
 const ENDPOINT_URL = "{CONTACT_ENDPOINT}";
 const form = document.getElementById('contact-form'), btn = document.getElementById('submit-btn');
 const okEl = document.getElementById('status-ok'), errEl = document.getElementById('status-err');
+const humanEl = document.getElementById('status-human');
 form.addEventListener('submit', async function (e) {{
   e.preventDefault();
+  humanEl.style.display = 'none';
+  if (!window.grecaptcha || !grecaptcha.getResponse()) {{ humanEl.style.display = 'block'; return; }}
   btn.disabled = true; btn.textContent = 'Sending...'; okEl.style.display = 'none'; errEl.style.display = 'none';
   try {{
     const params = new URLSearchParams(new FormData(form));
-    params.set('subject', '[Basan Co] ' + params.get('subject'));
     const res = await fetch(ENDPOINT_URL, {{ method: 'POST', body: params }});
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const result = await res.json();
     if (!result.ok) throw new Error(result.error || 'failed');
     form.reset(); okEl.style.display = 'block';
-  }} catch (err) {{ errEl.style.display = 'block'; }}
-  finally {{ btn.disabled = false; btn.textContent = 'Send message'; }}
+  }} catch (err) {{ (String(err.message) === 'human_check' ? humanEl : errEl).style.display = 'block'; }}
+  finally {{ btn.disabled = false; btn.textContent = 'Send message'; if (window.grecaptcha) grecaptcha.reset(); }}
 }});
 </script>"""
     write("/contact/", page("/contact/", "Contact — Basan Co", "Contact Basan Co.", contact, style))
