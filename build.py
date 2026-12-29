@@ -44,6 +44,7 @@ SERVICE_EXTRAS = [   # (name, US$ price, unit, what it is, extra days). Match th
     ("ISBN by Basan Co", 55, " per print format", "Your print book published under the Basan Co imprint, with an ISBN for each print format. A signed agreement is required.", 2),
     ("Your own ISBN setup", 25, "", "We set up your own Bowker ISBN and match your imprint on KDP and the other stores.", 2),
 ]
+PACKAGE_SUBJECTS = __import__("json").dumps({t.lower(): f"Question about {t} ({n})" for t, n, *_ in FIVERR_PACKAGES})
 SERVICE_GENRES = ["Horror and thriller", "Literary fiction", "Memoir and biography", "Mystery", "Romance",
                   "Science fiction", "Fantasy", "Self-help and wellness", "True crime", "Poetry"]
 
@@ -521,7 +522,7 @@ def build():
 {li}
           </ul>
         </details>
-        <div class="btn-row"><a class="btn btn-primary" href="{FIVERR_GIG}" target="_blank" rel="noopener">Order on Fiverr</a><a class="btn" href="/contact/">Contact me</a></div>
+        <div class="btn-row"><a class="btn btn-primary" href="{FIVERR_GIG}" target="_blank" rel="noopener">Order on Fiverr</a><a class="btn" href="/contact/?package={tier.lower()}">Contact me</a></div>
       </article>"""
     pkg_cards = "\n".join(pkg_card(*p) for p in FIVERR_PACKAGES)
     extras = "\n".join(f"""        <li><strong>{n}: US${pr}</strong>{u}, adds {d} days. {w}</li>""" for n, pr, u, w, d in SERVICE_EXTRAS)
@@ -658,6 +659,11 @@ const ENDPOINT_URL = "{CONTACT_ENDPOINT}";
 const form = document.getElementById('contact-form'), btn = document.getElementById('submit-btn');
 const okEl = document.getElementById('status-ok'), errEl = document.getElementById('status-err');
 const humanEl = document.getElementById('status-human');
+// Owner 12-29: a package's "Contact me" button opens /contact/?package=<tier>; fill the subject, still editable.
+const PACKAGE_SUBJECTS = {PACKAGE_SUBJECTS};
+const pkgKey = new URLSearchParams(location.search).get('package');
+const subjEl = document.getElementById('s');
+if (pkgKey && Object.prototype.hasOwnProperty.call(PACKAGE_SUBJECTS, pkgKey) && !subjEl.value) {{ subjEl.value = PACKAGE_SUBJECTS[pkgKey]; }}
 form.addEventListener('submit', async function (e) {{
   e.preventDefault();
   humanEl.style.display = 'none';
