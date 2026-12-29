@@ -1,0 +1,19 @@
+{
+  // basanco.org: Cloudflare builds this same repository into https://basanco.org on every commit, so both addresses stay in step.
+  // Build command: python3 _cloudflare/build.py   Deploy command: npx wrangler deploy --config _cloudflare/wrangler.jsonc
+  // This folder starts with "_", so GitHub Pages leaves it out of basanco.github.io.
+  "name": "basanco-site",
+  "compatibility_date": "2026-12-29",
+  "main": "./worker.js",
+  "assets": {
+    "directory": "./public/",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    // "1" while the TikTok and Pinterest apps have basanco.github.io as their sign-in (redirect) address:
+    // basanco.org/tiktok/... and /pinterest/... then forward to the same page on basanco.github.io, so sign-in keeps working.
+    "TOOLS_ON_GITHUB": "1"
+  },
+  "observability": { "enabled": true }
+}
