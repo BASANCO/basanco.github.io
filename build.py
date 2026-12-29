@@ -12,6 +12,13 @@ CONTACT_ENDPOINT = "https://script.google.com/macros/s/AKfycbyrjE48Kt0b9zvqdcGeI
 # Google reCAPTCHA v2 ("I'm not a robot" box) on the contact form. Public site key of the "Basan Co contact" key
 # (domains basanco.github.io and basanco.org). The secret key lives only in the contact helper's Script Properties.
 RECAPTCHA_SITE_KEY = "6LcRRVQuAAAAAOsgskd_RKYKTeC74JxyaCFqbATd"
+# Book formatting and publishing packages, sold through Fiverr (Services page). Match the live gig.
+FIVERR_GIG = "https://www.fiverr.com/basantaaryal/format-and-publish-your-book-on-amazon-kdp-as-ebook-paperback-and-hardcover"
+FIVERR_PACKAGES = [   # (tier, name, US$ price, what it includes, delivery days)
+    ("Basic", "Ebook ready", 30, "Your ebook formatted and live on Amazon Kindle, with keywords and categories.", 3),
+    ("Standard", "Ebook + paperback", 65, "Your ebook and a print-ready paperback, set up on Amazon KDP with your cover sized to fit.", 5),
+    ("Premium", "Full launch", 175, "All three Amazon KDP formats (ebook, paperback, hardcover), plus IngramSpark, Apple Books, Google Play and Kobo.", 10),
+]
 
 BRANDS = [
     ("ShadowMindex", "YouTube · Podcast · Social",
@@ -36,7 +43,7 @@ BRANDS = [
 ]
 BRAND_NAMES = "ShadowMindex, QuietEscapeCanopy, FixWisely, Smart Shelf Picks and the author Blair Atwood"   # Blair added owner 12-21
 
-NAV = [("/", "Home"), ("/contact/", "Contact"), ("/privacy/", "Privacy"),
+NAV = [("/", "Home"), ("/services/", "Services"), ("/contact/", "Contact"), ("/privacy/", "Privacy"),
        ("/terms/", "Terms"), ("/data-deletion/", "Data deletion")]
 
 
@@ -470,6 +477,75 @@ def build():
                                         "Analytics for Basan Co's own Pinterest accounts.", pn_analytics, pn_head)
           .replace("<body>", '<body data-pn="analytics">', 1))
 
+    # Services: book formatting and publishing, ordered through Fiverr (owner 12-29). Keep packages, prices and
+    # delivery times the same as the live Fiverr gig; edit FIVERR_PACKAGES when the gig changes.
+    pkg_cards = "\n".join(f"""      <article class="card pkg-card">
+        <div class="tag">{tier}</div>
+        <h3>{name}</h3>
+        <p class="pkg-price">US${price}</p>
+        <p>{desc}</p>
+        <p class="pkg-time">Delivery: {days} days</p>
+        <div class="btn-row"><a class="btn btn-primary" href="{FIVERR_GIG}" target="_blank" rel="noopener">Order on Fiverr</a><a class="btn" href="/contact/">Contact me</a></div>
+      </article>""" for tier, name, price, desc, days in FIVERR_PACKAGES)
+    services = f"""  <section>
+    <span class="badge">Services</span>
+    <h1>Book formatting and publishing</h1>
+    <p class="lead">Finished your manuscript? We turn it into a professional ebook, paperback or hardcover and get it live on the stores. We publish our own books the same way, so we know what the stores accept.</p>
+  </section>
+  <section>
+    <h2 style="margin-bottom:18px">Packages</h2>
+    <div class="grid">
+{pkg_cards}
+    </div>
+    <p class="pkg-note">Prices are Fiverr prices, before Fiverr&rsquo;s service fee; Fiverr shows the final total at checkout. Questions first? <a href="/contact/" style="text-decoration:underline">Send us a message</a>.</p>
+  </section>
+  <section style="margin-top:36px">
+    <h2 style="margin-bottom:12px">What&rsquo;s included</h2>
+    <div class="card">
+      <ul class="svc-list">
+        <li>Clean ebook formatting with a clickable table of contents</li>
+        <li>Print-ready paperback and hardcover interiors: trim size, margins, page numbers, running headers and chapter openers</li>
+        <li>Your cover sized to the exact spine and bleed the store needs</li>
+        <li>Researched keywords, categories and a polished book description</li>
+        <li>Amazon KDP setup in every package; IngramSpark, Apple Books, Google Play and Kobo in Premium</li>
+      </ul>
+    </div>
+  </section>
+  <section style="margin-top:36px">
+    <h2 style="margin-bottom:12px">ISBN options</h2>
+    <div class="card">
+      <p>Ebooks don&rsquo;t need an ISBN. Each print format needs one, and you can choose how:</p>
+      <ul class="svc-list">
+        <li>Use the free ISBN that Amazon KDP offers.</li>
+        <li>Use your own ISBN from Bowker, and we set it up for you.</li>
+        <li>Publish under the Basan Co imprint with an ISBN included. Basan Co is listed as the publisher, and we sign a short agreement first. You keep your copyright and every royalty, and the book stays in your own store account.</li>
+      </ul>
+      <p>ISBN options are added as extras when you order.</p>
+    </div>
+  </section>
+  <section style="margin-top:36px">
+    <h2 style="margin-bottom:12px">Good to know</h2>
+    <div class="card">
+      <ul class="svc-list">
+        <li>You keep every right and every royalty. We&rsquo;re paid once, through Fiverr.</li>
+        <li>No one can honestly promise rankings or sales. We make sure your book is formatted correctly, accepted by the stores and set up to compete.</li>
+        <li>We never need your store passwords. We prepare every file and walk you through each upload.</li>
+        <li>Other stores need an account in your own name, with your own tax and bank details. Premium&rsquo;s delivery time starts once those accounts are approved.</li>
+        <li>If your book has many images, tables or a special layout, <a href="/contact/" style="text-decoration:underline">send us a message</a> before ordering.</li>
+      </ul>
+    </div>
+  </section>"""
+    svc_style = """  <style>
+    .pkg-card .pkg-price { font-size: 1.6rem; font-weight: 700; margin: 4px 0 8px; }
+    .pkg-card .pkg-time { font-size: 0.9rem; opacity: 0.8; }
+    .pkg-note { margin-top: 14px; font-size: 0.9rem; opacity: 0.85; }
+    .svc-list { margin: 8px 0 8px 20px; line-height: 1.7; }
+  </style>
+"""
+    write("/services/", page("/services/", "Services: book formatting and publishing — Basan Co",
+                             "Book formatting and publishing on Amazon KDP and other stores, from ebook to hardcover. Packages from US$30, ordered through Fiverr.",
+                             services, svc_style))
+
     style = """  <style>
     .contact-card { max-width: 680px; margin-top: 20px; }
     .form-group { margin-bottom: 18px; }
@@ -528,7 +604,7 @@ form.addEventListener('submit', async function (e) {{
 </script>"""
     write("/contact/", page("/contact/", "Contact — Basan Co", "Contact Basan Co.", contact, style))
 
-    pages = ["", "contact/", "privacy/", "terms/", "data-deletion/", "tiktok/"]
+    pages = ["", "services/", "contact/", "privacy/", "terms/", "data-deletion/", "tiktok/"]
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"  <url><loc>{BASE}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n")
