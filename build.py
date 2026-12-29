@@ -509,6 +509,7 @@ def build():
     # the Fiverr gig belongs here too, so visitors never need Fiverr to understand a package. Keep packages, prices,
     # delivery times, extras and FAQ the same as the live gig; edit FIVERR_PACKAGES / SERVICE_EXTRAS when it changes.
     def pkg_card(tier, name, price, desc, days, items):
+        pkg_url = f"{FIVERR_GIG}?pckg_id={[t for t, *_ in FIVERR_PACKAGES].index(tier) + 1}"   # opens that package's tab
         li = "\n".join(f"            <li>{x}</li>" for x in items)
         return f"""      <article class="card pkg-card">
         <div class="tag">{tier}</div>
@@ -522,7 +523,7 @@ def build():
 {li}
           </ul>
         </details>
-        <div class="btn-row"><a class="btn btn-primary" href="{FIVERR_GIG}" target="_blank" rel="noopener">Order on Fiverr</a><a class="btn" href="/contact/?package={tier.lower()}">Contact me</a></div>
+        <div class="btn-row"><a class="btn btn-primary" href="{pkg_url}" target="_blank" rel="noopener">Order on Fiverr</a><a class="btn" href="/contact/?package={tier.lower()}">Contact me</a></div>
       </article>"""
     pkg_cards = "\n".join(pkg_card(*p) for p in FIVERR_PACKAGES)
     extras = "\n".join(f"""        <li><strong>{n}: US${pr}</strong>{u}, adds {d} days. {w}</li>""" for n, pr, u, w, d in SERVICE_EXTRAS)
